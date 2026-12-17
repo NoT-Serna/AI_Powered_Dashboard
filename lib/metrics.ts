@@ -220,23 +220,20 @@ export function listIncidents(
       Math.round((last.epoch - first.epoch) / 60) + 1
     );
 
-    // Pre-event level: mean of up to 5 minutes immediately before incident start
+    // Pre-event level: peak 1-minute mean in the 10 minutes immediately before incident start
+    // (avoids understating the drop when a ramp-down begins a few minutes before crossing threshold)
     const preVals: number[] = [];
-    for (let k = 1; k <= 5; k++) {
+    for (let k = 1; k <= 10; k++) {
       const prev = globalByEpoch.get(first.epoch - k * 60);
       if (prev && prev.active) preVals.push(prev.mean);
     }
     const preEventStores =
-      preVals.length > 0
-        ? Math.round(preVals.reduce((a, b) => a + b, 0) / preVals.length)
-        : first.baseline;
+      preVals.length > 0 ? Math.max(...preVals) : first.baseline;
 
-    // Find worst minute (lowest pct of baseline) and lowest 10s trough value
+    // Find worst minute by lowest % of baseline (avoiding morning ramp bias on long depressions)
     let worstPctPt = slice[0];
-    let troughPt = slice[0];
     for (const p of slice) {
       if (p.pct < worstPctPt.pct) worstPctPt = p;
-      if (p.min < troughPt.min) troughPt = p;
     }
 
     // Refine exact trough timestamp if covered by a 10s slice
@@ -245,22 +242,22 @@ export function listIncidents(
         (s) => s.startEpoch <= last.epoch && s.endEpoch >= first.epoch
       ) ?? null;
 
-    let troughStores = troughPt.min;
-    let troughTs = troughPt.ts;
-    let baselineAtTrough = troughPt.baseline;
+    let troughStores = worstPctPt.min;
+    let troughTs = worstPctPt.ts;
+    let baselineAtTrough = worstPctPt.baseline;
 
     if (matchingSlice) {
       const windowTicks = matchingSlice.ticks.filter(
         (tk) => tk.epoch >= first.epoch && tk.epoch <= last.epoch + 59
       );
       if (windowTicks.length > 0) {
-        let minTick = windowTicks[0];
+        let worstTick = windowTicks[0];
         for (const tk of windowTicks) {
-          if (tk.val < minTick.val) minTick = tk;
+          if (tk.pct < worstTick.pct) worstTick = tk;
         }
-        troughStores = minTick.val;
-        troughTs = minTick.ts;
-        baselineAtTrough = minTick.baseline;
+        troughStores = worstTick.val;
+        troughTs = worstTick.ts;
+        baselineAtTrough = worstTick.baseline;
       }
     }
 
@@ -301,10 +298,8 @@ export function listIncidents(
     const adjacentGap =
       exportGaps.find(
         (gap) =>
-          (gap.startEpoch >= last.epoch &&
-            gap.startEpoch - last.epoch <= 25 * 60) ||
-          (gap.endEpoch <= first.epoch &&
-            first.epoch - gap.endEpoch <= 25 * 60)
+          Math.abs(gap.startEpoch - last.epoch) <= 25 * 60 ||
+          Math.abs(first.epoch - gap.endEpoch) <= 25 * 60
       ) ?? null;
 
     incidents.push({
@@ -648,7 +643,8 @@ export function getPatterns(
   for (const r of rows) {
     for (const h of hours) {
       const arr = cellBuckets.get(`${r.key}|${h}`);
-      if (!arr || arr.length === 0) {
+      const minRequiredMinutes = groupBy === "date_hour" ? 10 : 10;
+      if (!arr || arr.length < minRequiredMinutes) {
         cells.push({
           rowKey: r.key,
           rowLabel: r.label,
@@ -657,7 +653,7 @@ export function getPatterns(
           baselineStores: null,
           deviationPct: null,
           minStores: null,
-          sampleMinutes: 0,
+          sampleMinutes: arr ? arr.length : 0,
           status: "missing",
         });
         continue;

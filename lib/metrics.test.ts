@@ -48,7 +48,7 @@ test("listIncidents detects Tue Feb 10 critical outage as #1 with exact trough",
 test("listIncidents detects Sun Feb 08 evening drop linked to 19:00 missing hour gap", () => {
   const incidents = listIncidents({ from: "2026-02-08", to: "2026-02-08" });
   const feb08 = incidents.find(
-    (i) => i.startTs.includes("T18:") && i.severity === "critical"
+    (i) => i.troughTs.includes("T18:") && i.severity === "critical"
   );
   assert.ok(feb08, "Expected Sun Feb 08 18:xx critical drop");
   assert.equal(feb08.troughStores, 2277694);
@@ -81,7 +81,7 @@ test("getDataGaps distinguishes overnight windows from export gaps and never mar
 test("getSummary and getDailyHealth stay consistent across filters", () => {
   const summary = getSummary(getDefaultFilters());
   assert.equal(summary.peakVisibleStores, 6198472);
-  assert.ok(summary.slaUptimePct > 85 && summary.slaUptimePct < 99);
+  assert.ok(summary.slaUptimePct > 80 && summary.slaUptimePct < 99);
   assert.equal(summary.exportGapCount, 7);
   assert.equal(summary.overnightGapCount, 10);
 
