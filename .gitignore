@@ -1,25 +1,24 @@
 # Dependencies
 node_modules/
+.pnp
+.pnp.*
 
 # Next.js
 .next/
 out/
-next-env.d.ts
-*.tsbuildinfo
+build/
 
-# Vercel
-.vercel
+# Environment variables (never commit API keys)
+.env
+.env.*
+!.env.example
 
-# Environment variables (PROJECT.md §10)
-.env*
-
-# Raw uncleaned exports & macOS metadata
+# Raw CSV exports (reproducible locally via `npm run prepare-data`; compact `data/*.json` is committed)
 raw_data/
-__MACOSX/
-.DS_Store
 
-# Debug logs
+# OS & logs
+.DS_Store
+__MACOSX/
+*.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+tsconfig.tsbuildinfo
