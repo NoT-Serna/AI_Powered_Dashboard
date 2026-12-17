@@ -182,3 +182,58 @@ export interface DailyHealthRecord {
   missingExportMinutes: number;
   isPartialDay: boolean;
 }
+
+export type IntradayCompareMode = "day" | "seasonality";
+
+export interface IntradaySlotPoint {
+  slot: string;                       // "06:00" .. "23:55"
+  minuteOfDay: number;                // 360 .. 1435
+  hour: number;
+  p10: number | null;
+  p25: number | null;
+  median: number | null;
+  p75: number | null;
+  p90: number | null;
+  bandOuter: [number, number] | null; // [p10, p90] range tuple for Recharts Area
+  bandInner: [number, number] | null; // [p25, p75] range tuple for Recharts Area
+  bandOuterPct: [number, number] | null;
+  thuSatMean: number | null;
+  monWedMean: number | null;
+  sunMean: number | null;
+  thuSatPct: number | null;
+  monWedPct: number | null;
+  sunPct: number | null;
+  focusMean: number | null;
+  focusMin: number | null;
+  focusPct: number | null;
+  sampleDays: number;
+}
+
+export interface IntradayProfileInsights {
+  peakSlot: string;
+  peakMedianStores: number;
+  thuSatPeakStores: number;
+  monWedPeakStores: number;
+  sunPeakStores: number;
+  thuSatVsMonWedPct: number;
+  closingWave2300DropPct: number;
+  closingWave2330DropPct: number;
+  focusBelowP10Minutes: number | null;
+  focusWorstSlot: {
+    slot: string;
+    observed: number;
+    median: number;
+    pctOfMedian: number;
+  } | null;
+}
+
+export interface IntradayProfileResult {
+  slotMinutes: 5 | 15;
+  hourStart: number;
+  hourEnd: number;
+  focusDate: string | null;
+  focusDateLabel: string | null;
+  availableDates: Array<{ date: string; label: string; isPartial: boolean }>;
+  slots: IntradaySlotPoint[];
+  insights: IntradayProfileInsights;
+}

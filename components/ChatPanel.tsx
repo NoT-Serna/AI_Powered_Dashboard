@@ -25,6 +25,7 @@ const SUGGESTED_QUESTIONS = [
   "¿Cuál fue la peor caída en el conjunto de datos?",
   "¿Por qué faltan datos el domingo 8 de febrero a las 19:00?",
   "Compara el lunes 2 de febrero contra el lunes 9 de febrero.",
+  "¿Cómo varía el perfil intradía entre Jue–Sáb y Lun–Mié, y qué pasa a las 23:00?",
   "¿Qué store_id tuvo más horas fuera de línea?",
   "¿Cuál fue el uptime SLA y cuántos incidentes hubo?",
   "Enfoca el tablero en el martes 10 de febrero.",
@@ -35,6 +36,7 @@ const TOOL_LABELS: Record<string, string> = {
   list_incidents: "Explorador de incidentes",
   get_timeseries: "Serie de tiempo",
   get_patterns: "Patrones horarios",
+  get_intraday_profile: "Perfil intradía y estacionalidad",
   get_data_gaps: "Auditoría de brechas",
   update_dashboard_filters: "Filtro del tablero",
 };

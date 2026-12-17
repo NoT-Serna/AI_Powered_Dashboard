@@ -6,6 +6,7 @@ import {
   getDataGaps,
   getDefaultFilters,
   getIncident10sSlice,
+  getIntradayProfile,
   getPatterns,
   getSummary,
   getTimeseries,
@@ -95,4 +96,62 @@ test("getSummary and getDailyHealth stay consistent across filters", () => {
     (c) => c.rowKey === "2026-02-08" && c.hour === 19
   );
   assert.ok(feb08h19 && feb08h19.status === "missing");
+});
+
+test("getIntradayProfile computes P10-P90 envelope, weekday seasonality, closing waves, and gap-safe focus days", () => {
+  const feb10Profile = getIntradayProfile(getDefaultFilters(), {
+    focusDate: "2026-02-10",
+    slotMinutes: 5,
+  });
+
+  const observedSlots = feb10Profile.slots.filter((s) => s.sampleDays > 0);
+  assert.ok(observedSlots.length > 200, "Expected >200 5-min slots across 06:10-23:55");
+
+  for (const s of observedSlots) {
+    assert.ok(
+      s.p10 !== null &&
+        s.p25 !== null &&
+        s.median !== null &&
+        s.p75 !== null &&
+        s.p90 !== null
+    );
+    assert.ok(s.p10 <= s.p25 && s.p25 <= s.median);
+    assert.ok(s.median <= s.p75 && s.p75 <= s.p90);
+  }
+
+  // Verify commercial Thu-Sat peak significantly exceeds Mon-Wed peak (~+698k / +13.2%)
+  assert.ok(
+    feb10Profile.insights.thuSatPeakStores -
+      feb10Profile.insights.monWedPeakStores >
+      650_000,
+    "Expected Thu-Sat peak to exceed Mon-Wed peak by >650k stores"
+  );
+  assert.ok(feb10Profile.insights.thuSatVsMonWedPct >= 12);
+
+  // Verify scheduled closing waves at 23:00 and 23:30 COT are negative step-downs
+  assert.ok(feb10Profile.insights.closingWave2300DropPct <= -15);
+  assert.ok(feb10Profile.insights.closingWave2330DropPct <= -15);
+
+  // Verify Tue Feb 10 outage registers >= 70 min below P10 with afternoon trough
+  assert.ok(
+    (feb10Profile.insights.focusBelowP10Minutes ?? 0) >= 70,
+    `Expected >= 70m below P10 on Feb 10, got ${feb10Profile.insights.focusBelowP10Minutes}`
+  );
+  assert.ok(feb10Profile.insights.focusWorstSlot);
+  assert.ok(
+    feb10Profile.insights.focusWorstSlot.slot.startsWith("15:") ||
+      feb10Profile.insights.focusWorstSlot.slot.startsWith("16:")
+  );
+
+  // Verify Sun Feb 08 19:00-19:55 missing export hour remains null (never 0)
+  const feb08Profile = getIntradayProfile(getDefaultFilters(), {
+    focusDate: "2026-02-08",
+    slotMinutes: 15,
+  });
+  const h19Slots = feb08Profile.slots.filter((s) => s.hour === 19);
+  assert.equal(h19Slots.length, 4);
+  for (const s of h19Slots) {
+    assert.equal(s.focusMean, null, `Expected null focusMean at ${s.slot} on Feb 08`);
+    assert.ok((s.median ?? 0) > 3_000_000, "Reference median must remain populated");
+  }
 });

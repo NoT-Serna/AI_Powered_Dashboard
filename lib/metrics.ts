@@ -9,6 +9,8 @@ import type {
   IncidentCategory,
   IncidentRecord,
   IncidentSeverity,
+  IntradayProfileResult,
+  IntradaySlotPoint,
   MinutePoint,
   SummaryResult,
   TimeseriesPoint,
@@ -754,4 +756,322 @@ export function getDailyHealth(
       isPartialDay: date === DATASET_META.maxDate,
     };
   });
+}
+
+function quantileSorted(sorted: number[], q: number): number {
+  if (sorted.length === 0) return 0;
+  if (sorted.length === 1) return sorted[0];
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  if (lo === hi) return sorted[lo];
+  const weight = pos - lo;
+  return sorted[lo] * (1 - weight) + sorted[hi] * weight;
+}
+
+function medianAtExactMinute(hour: number, minute: number): number {
+  const vals = SERIES_1M.filter((p) => p.hour === hour && p.minute === minute)
+    .map((p) => p.mean)
+    .sort((a, b) => a - b);
+  return vals.length > 0 ? quantileSorted(vals, 0.5) : 0;
+}
+
+export function getIntradayProfile(
+  partial?: Partial<DashboardFilters>,
+  options?: { focusDate?: string | null; slotMinutes?: 5 | 15 }
+): IntradayProfileResult {
+  const f = normalizeFilters(partial);
+  const slotMinutes: 5 | 15 = options?.slotMinutes === 15 ? 15 : 5;
+
+  // Clamp start hour to >= 06:00 COT since 00:07–06:10 is scheduled unmonitored overnight off-time
+  const effectiveHourStart = Math.min(23, Math.max(6, f.hourStart));
+  const effectiveHourEnd = Math.min(
+    23,
+    Math.max(effectiveHourStart, f.hourEnd)
+  );
+
+  // Discover all available dates in dataset
+  const dateDowMap = new Map<string, number>();
+  for (const p of SERIES_1M) {
+    if (!dateDowMap.has(p.date)) dateDowMap.set(p.date, p.dow);
+  }
+  const availableDates = Array.from(dateDowMap.keys())
+    .sort()
+    .map((date) => {
+      const dow = dateDowMap.get(date)!;
+      return {
+        date,
+        label: `${DOW_NAMES[dow]} ${date.slice(8)} Feb`,
+        isPartial: date === DATASET_META.maxDate,
+      };
+    });
+
+  const singleFilterDate =
+    f.from.slice(0, 10) === f.to.slice(0, 10) ? f.from.slice(0, 10) : null;
+  const candidateFocus =
+    options?.focusDate !== undefined ? options.focusDate : singleFilterDate;
+  const resolvedFocusDate =
+    candidateFocus && dateDowMap.has(candidateFocus)
+      ? candidateFocus
+      : candidateFocus === null && options?.focusDate === null
+        ? null
+        : dateDowMap.has("2026-02-10")
+          ? "2026-02-10"
+          : availableDates[0]?.date ?? null;
+
+  const focusDateLabel =
+    availableDates.find((d) => d.date === resolvedFocusDate)?.label ?? null;
+
+  // Bucket observations by slotStartMinute -> date -> MinutePoint[]
+  const slotDateBuckets = new Map<number, Map<string, MinutePoint[]>>();
+  for (const p of SERIES_1M) {
+    if (p.hour < effectiveHourStart || p.hour > effectiveHourEnd) continue;
+    const mod = p.hour * 60 + p.minute;
+    const slotMod = Math.floor(mod / slotMinutes) * slotMinutes;
+    let byDate = slotDateBuckets.get(slotMod);
+    if (!byDate) {
+      byDate = new Map();
+      slotDateBuckets.set(slotMod, byDate);
+    }
+    let arr = byDate.get(p.date);
+    if (!arr) {
+      arr = [];
+      byDate.set(p.date, arr);
+    }
+    arr.push(p);
+  }
+
+  const slots: IntradaySlotPoint[] = [];
+  for (
+    let slotMod = effectiveHourStart * 60;
+    slotMod <= effectiveHourEnd * 60 + (60 - slotMinutes);
+    slotMod += slotMinutes
+  ) {
+    const h = Math.floor(slotMod / 60);
+    const m = slotMod % 60;
+    const slotLabel = `${pad2(h)}:${pad2(m)}`;
+    const byDate = slotDateBuckets.get(slotMod);
+
+    if (!byDate || byDate.size === 0) {
+      slots.push({
+        slot: slotLabel,
+        minuteOfDay: slotMod,
+        hour: h,
+        p10: null,
+        p25: null,
+        median: null,
+        p75: null,
+        p90: null,
+        bandOuter: null,
+        bandInner: null,
+        bandOuterPct: null,
+        thuSatMean: null,
+        monWedMean: null,
+        sunMean: null,
+        thuSatPct: null,
+        monWedPct: null,
+        sunPct: null,
+        focusMean: null,
+        focusMin: null,
+        focusPct: null,
+        sampleDays: 0,
+      });
+      continue;
+    }
+
+    const minRequiredMinutes = Math.max(2, Math.ceil(slotMinutes * 0.4));
+    const dayEntries: Array<{
+      date: string;
+      dow: number;
+      mean: number;
+      min: number;
+    }> = [];
+    for (const [date, pts] of byDate.entries()) {
+      if (pts.length < minRequiredMinutes) continue;
+      const meanVal = Math.round(
+        pts.reduce((s, pt) => s + pt.mean, 0) / pts.length
+      );
+      const minVal = Math.min(...pts.map((pt) => pt.min));
+      dayEntries.push({ date, dow: pts[0].dow, mean: meanVal, min: minVal });
+    }
+
+    if (dayEntries.length === 0) {
+      slots.push({
+        slot: slotLabel,
+        minuteOfDay: slotMod,
+        hour: h,
+        p10: null,
+        p25: null,
+        median: null,
+        p75: null,
+        p90: null,
+        bandOuter: null,
+        bandInner: null,
+        bandOuterPct: null,
+        thuSatMean: null,
+        monWedMean: null,
+        sunMean: null,
+        thuSatPct: null,
+        monWedPct: null,
+        sunPct: null,
+        focusMean: null,
+        focusMin: null,
+        focusPct: null,
+        sampleDays: 0,
+      });
+      continue;
+    }
+
+    const sortedMeans = dayEntries.map((e) => e.mean).sort((a, b) => a - b);
+    const p10 = Math.round(quantileSorted(sortedMeans, 0.1));
+    const p25 = Math.round(quantileSorted(sortedMeans, 0.25));
+    const med = Math.round(quantileSorted(sortedMeans, 0.5));
+    const p75 = Math.round(quantileSorted(sortedMeans, 0.75));
+    const p90 = Math.round(quantileSorted(sortedMeans, 0.9));
+
+    const thuSat = dayEntries.filter((e) => e.dow >= 4 && e.dow <= 6);
+    const monWed = dayEntries.filter((e) => e.dow >= 1 && e.dow <= 3);
+    const sun = dayEntries.filter((e) => e.dow === 0);
+
+    const avgOrNull = (arr: typeof dayEntries) =>
+      arr.length > 0
+        ? Math.round(arr.reduce((s, e) => s + e.mean, 0) / arr.length)
+        : null;
+
+    const thuSatMean = avgOrNull(thuSat);
+    const monWedMean = avgOrNull(monWed);
+    const sunMean = avgOrNull(sun);
+
+    const toPct = (val: number | null) =>
+      val !== null && med > 0 ? round1((val / med) * 100) : null;
+
+    const p10Pct = toPct(p10);
+    const p90Pct = toPct(p90);
+
+    const focusEntry = resolvedFocusDate
+      ? dayEntries.find((e) => e.date === resolvedFocusDate) ?? null
+      : null;
+    const focusMean = focusEntry ? focusEntry.mean : null;
+    const focusMin = focusEntry ? focusEntry.min : null;
+    const focusPct = toPct(focusMean);
+
+    slots.push({
+      slot: slotLabel,
+      minuteOfDay: slotMod,
+      hour: h,
+      p10,
+      p25,
+      median: med,
+      p75,
+      p90,
+      bandOuter: [p10, p90],
+      bandInner: [p25, p75],
+      bandOuterPct:
+        p10Pct !== null && p90Pct !== null ? [p10Pct, p90Pct] : null,
+      thuSatMean,
+      monWedMean,
+      sunMean,
+      thuSatPct: toPct(thuSatMean),
+      monWedPct: toPct(monWedMean),
+      sunPct: toPct(sunMean),
+      focusMean,
+      focusMin,
+      focusPct,
+      sampleDays: dayEntries.length,
+    });
+  }
+
+  // Derive quantified diurnal & seasonality insights
+  let peakSlot = "15:30";
+  let peakMedianStores = 0;
+  let thuSatPeakStores = 0;
+  let monWedPeakStores = 0;
+  let sunPeakStores = 0;
+
+  let belowP10Count = 0;
+  let hasFocusActiveObs = false;
+  let worstFocus: {
+    slot: string;
+    observed: number;
+    median: number;
+    pctOfMedian: number;
+  } | null = null;
+
+  for (const s of slots) {
+    if ((s.median ?? 0) > peakMedianStores) {
+      peakMedianStores = s.median ?? 0;
+      peakSlot = s.slot;
+    }
+    if ((s.thuSatMean ?? 0) > thuSatPeakStores) {
+      thuSatPeakStores = s.thuSatMean ?? 0;
+    }
+    if ((s.monWedMean ?? 0) > monWedPeakStores) {
+      monWedPeakStores = s.monWedMean ?? 0;
+    }
+    if ((s.sunMean ?? 0) > sunPeakStores) {
+      sunPeakStores = s.sunMean ?? 0;
+    }
+
+    const isActiveWindow =
+      s.minuteOfDay >= 7 * 60 &&
+      s.minuteOfDay <= 23 * 60 + 45 &&
+      (s.median ?? 0) >= 50_000;
+
+    if (isActiveWindow && s.focusMean !== null && s.median !== null) {
+      hasFocusActiveObs = true;
+      if (s.p10 !== null && s.focusMean < s.p10) {
+        belowP10Count++;
+      }
+      const pct = s.focusPct ?? round1((s.focusMean / s.median) * 100);
+      if (!worstFocus || pct < worstFocus.pctOfMedian) {
+        worstFocus = {
+          slot: s.slot,
+          observed: s.focusMean,
+          median: s.median,
+          pctOfMedian: pct,
+        };
+      }
+    }
+  }
+
+  const thuSatVsMonWedPct =
+    monWedPeakStores > 0
+      ? round1(((thuSatPeakStores - monWedPeakStores) / monWedPeakStores) * 100)
+      : 0;
+
+  // Quantify recurring scheduled closing waves at 23:00 and 23:30 COT
+  const pre2300 = medianAtExactMinute(22, 55);
+  const post2300 = medianAtExactMinute(23, 5);
+  const closingWave2300DropPct =
+    pre2300 > 0 ? round1(((post2300 - pre2300) / pre2300) * 100) : 0;
+
+  const pre2330 = medianAtExactMinute(23, 25);
+  const post2330 = medianAtExactMinute(23, 35);
+  const closingWave2330DropPct =
+    pre2330 > 0 ? round1(((post2330 - pre2330) / pre2330) * 100) : 0;
+
+  return {
+    slotMinutes,
+    hourStart: effectiveHourStart,
+    hourEnd: effectiveHourEnd,
+    focusDate: resolvedFocusDate,
+    focusDateLabel,
+    availableDates,
+    slots,
+    insights: {
+      peakSlot,
+      peakMedianStores,
+      thuSatPeakStores,
+      monWedPeakStores,
+      sunPeakStores,
+      thuSatVsMonWedPct,
+      closingWave2300DropPct,
+      closingWave2330DropPct,
+      focusBelowP10Minutes:
+        resolvedFocusDate && hasFocusActiveObs
+          ? belowP10Count * slotMinutes
+          : null,
+      focusWorstSlot: worstFocus,
+    },
+  };
 }

@@ -26,6 +26,7 @@ import type {
 import { FilterBar } from "./FilterBar";
 import { KpiCards } from "./KpiCards";
 import { AvailabilityChart } from "./AvailabilityChart";
+import { IntradayProfileChart } from "./IntradayProfileChart";
 import { DailyDeviationChart } from "./DailyDeviationChart";
 import { AvailabilityHeatmap } from "./AvailabilityHeatmap";
 import { IncidentTable } from "./IncidentTable";
@@ -175,6 +176,12 @@ export function DashboardShell() {
             onGranularityChange={setGranularityMode}
             incidents={incidents}
             exportGaps={exportGaps}
+          />
+
+          <IntradayProfileChart
+            filters={filters}
+            selectedDate={selectedSingleDate}
+            onSelectDate={handleSelectDate}
           />
 
           <DailyDeviationChart

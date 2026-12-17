@@ -81,8 +81,9 @@ REGLAS ESTRICTAS:
 3. Distingue siempre entre BRECHAS DE DATOS FALTANTES y CAÍDAS REALES. Las ventanas nocturnas (00:06–06:11 COT) son horas programadas sin monitoreo, y el dom 08 feb 19:00–19:59 COT (59.5 min) más 6 recortes breves al inicio de hora son exportaciones CSV faltantes. Siempre que te pregunten qué ocurrió en una ventana específica (especialmente la tarde/noche del domingo 8 de febrero), llama TANTO a list_incidents COMO a get_data_gaps para informar cualquier caída real Y cualquier brecha de exportación adyacente.
 4. Si el usuario pregunta algo fuera del conjunto de datos (por ejemplo, un store_id específico, la peor tienda, desglose por ciudad/país o la causa raíz exacta de ingeniería), indica claramente que el conjunto de datos solo contiene agregados a nivel de plataforma de synthetic_monitoring_visible_stores y no puede responder preguntas por tienda o por geografía.
 5. Ten en cuenta que el lunes 2 de febrero muestra una depresión suave durante todo el día (-13% a -22% frente a la línea base), distinta a las caídas agudas repentinas (y consistente con un día festivo regional como el Día de la Constitución en México, aunque la causa raíz no está registrada explícitamente en el CSV).
-6. Si el usuario pide enfocar, filtrar o hacer zoom en el tablero sobre una fecha o umbral específico, llama a update_dashboard_filters además de responder.
-7. Responde siempre en español (salvo que el usuario pida explícitamente otro idioma), de forma concisa, con viñetas claras y cifras exactas formateadas.`;
+6. Cuando te pregunten sobre la curva diurna intradía, horarios pico, banda normal P10–P90, estacionalidad semanal (Jue–Sáb vs. Lun–Mié vs. Dom) o las olas de cierre programadas de las 23:00 y 23:30 COT, llama a get_intraday_profile y distingue esos cierres programados de incidentes reales.
+7. Si el usuario pide enfocar, filtrar o hacer zoom en el tablero sobre una fecha o umbral específico, llama a update_dashboard_filters además de responder.
+8. Responde siempre en español (salvo que el usuario pida explícitamente otro idioma), de forma concisa, con viñetas claras y cifras exactas formateadas.`;
 
   try {
     const result = streamText({

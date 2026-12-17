@@ -4,6 +4,7 @@ import { DATASET_META } from "./data";
 import {
   getDailyHealth,
   getDataGaps,
+  getIntradayProfile,
   getPatterns,
   getSummary,
   getTimeseries,
@@ -224,6 +225,56 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
             timezone: DATASET_META.timezone,
           },
           rows: rowSummaries,
+        };
+      },
+    }),
+
+    get_intraday_profile: tool({
+      description:
+        "Obtiene el perfil diurno intradía (06:00–23:59 COT en bloques de 15 min) con la banda histórica de percentiles P10–P90 y mediana, la estacionalidad semanal (pico comercial Jue–Sáb vs. Lun–Mié vs. Dom), las olas de cierre programadas (23:00 y 23:30 COT) y la comparación opcional de un día específico frente a la banda P10–P90.",
+      inputSchema: z.object({
+        focusDate: z
+          .string()
+          .optional()
+          .describe(
+            "Fecha opcional YYYY-MM-DD (entre 2026-02-01 y 2026-02-11) para comparar contra la banda intradía P10–P90."
+          ),
+        hourStart: z.number().int().min(6).max(23).optional(),
+        hourEnd: z.number().int().min(6).max(23).optional(),
+      }),
+      execute: async (args) => {
+        const merged: Partial<DashboardFilters> = {
+          ...activeFilters,
+          ...(args.hourStart !== undefined ? { hourStart: args.hourStart } : {}),
+          ...(args.hourEnd !== undefined ? { hourEnd: args.hourEnd } : {}),
+        };
+        const prof = getIntradayProfile(merged, {
+          focusDate: args.focusDate,
+          slotMinutes: 15,
+        });
+        return {
+          timezone: DATASET_META.timezone,
+          slotMinutes: prof.slotMinutes,
+          hourWindow: {
+            hourStart: prof.hourStart,
+            hourEnd: prof.hourEnd,
+          },
+          focusDate: prof.focusDate,
+          focusDateLabel: prof.focusDateLabel,
+          insights: prof.insights,
+          slots: prof.slots
+            .filter((s) => s.sampleDays > 0)
+            .map((s) => ({
+              slot: s.slot,
+              p10: s.p10,
+              median: s.median,
+              p90: s.p90,
+              thuSatMean: s.thuSatMean,
+              monWedMean: s.monWedMean,
+              sunMean: s.sunMean,
+              focusObserved: s.focusMean,
+              focusPctOfMedian: s.focusPct,
+            })),
         };
       },
     }),
