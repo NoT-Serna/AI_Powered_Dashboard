@@ -280,53 +280,41 @@ export function AvailabilityChart({
               ))}
 
               {isPct ? (
-                <>
-                  <ReferenceLine
-                    y={100}
-                    stroke="#94a3b8"
-                    strokeDasharray="4 4"
-                  />
-                  <ReferenceLine
-                    y={filters.thresholdPct}
-                    stroke="#e11d48"
-                    strokeDasharray="5 3"
-                    strokeWidth={1.5}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="pct"
-                    stroke="#ff441f"
-                    strokeWidth={2}
-                    fill="url(#obsGrad)"
-                    connectNulls={false}
-                    isAnimationActive={false}
-                  />
-                </>
-              ) : (
-                <>
-                  <Area
-                    type="monotone"
-                    dataKey="observed"
-                    stroke="#ff441f"
-                    strokeWidth={2}
-                    fill="url(#obsGrad)"
-                    connectNulls={false}
-                    isAnimationActive={false}
-                  />
-                  {showBaseline && (
-                    <Line
-                      type="monotone"
-                      dataKey="baseline"
-                      stroke="#64748b"
-                      strokeWidth={1.5}
-                      strokeDasharray="4 4"
-                      dot={false}
-                      connectNulls={false}
-                      isAnimationActive={false}
-                    />
-                  )}
-                </>
-              )}
+                <ReferenceLine
+                  y={100}
+                  stroke="#94a3b8"
+                  strokeDasharray="4 4"
+                />
+              ) : null}
+              {isPct ? (
+                <ReferenceLine
+                  y={filters.thresholdPct}
+                  stroke="#e11d48"
+                  strokeDasharray="5 3"
+                  strokeWidth={1.5}
+                />
+              ) : null}
+              <Area
+                type="monotone"
+                dataKey={isPct ? "pct" : "observed"}
+                stroke="#ff441f"
+                strokeWidth={2}
+                fill="url(#obsGrad)"
+                connectNulls={false}
+                isAnimationActive={false}
+              />
+              {!isPct && showBaseline ? (
+                <Line
+                  type="monotone"
+                  dataKey="baseline"
+                  stroke="#64748b"
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                  dot={false}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              ) : null}
             </ComposedChart>
           </ResponsiveContainer>
         )}
