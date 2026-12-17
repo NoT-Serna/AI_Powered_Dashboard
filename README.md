@@ -2,6 +2,10 @@
 
 Interactive platform-wide store availability monitoring dashboard and streaming AI assistant powered by **Groq** (`openai/gpt-oss-120b`) with typed tool calling.
 
+##Presentation
+
+Located in /presentation in a index.html, download and click to view in a browser
+
 ## Architecture
 
 ```
