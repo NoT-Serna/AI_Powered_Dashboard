@@ -36,34 +36,34 @@ export function KpiCards({ summary }: KpiCardsProps) {
 
   const cards = [
     {
-      label: "Operational SLA Uptime",
+      label: "Disponibilidad SLA operativa",
       value: `${summary.slaUptimePct.toFixed(2)}%`,
-      sub: `Active minutes ≥ ${summary.thresholdPct}% of baseline`,
+      sub: `Minutos activos ≥ ${summary.thresholdPct}% de línea base`,
       icon: CheckCircle2,
-      badge: `${summary.activeMonitoredMinutes.toLocaleString("en-US")}m monitored`,
+      badge: `${summary.activeMonitoredMinutes.toLocaleString("es-MX")}m monitoreados`,
       toneClass: uptimeTone,
     },
     {
-      label: "Avg Availability Index",
+      label: "Índice prom. de disponibilidad",
       value: `${summary.avgAvailabilityIndex.toFixed(1)}%`,
-      sub: "Observed vs. minute-of-day median",
+      sub: "Observado vs. mediana por minuto del día",
       icon: Activity,
-      badge: `Active 07:00–23:45 COT`,
+      badge: `Activo 07:00–23:45 COT`,
       valueClass: indexTone,
     },
     {
-      label: "Peak / Avg Visible Stores",
+      label: "Pico / Prom. tiendas visibles",
       value: formatCompactStores(summary.peakVisibleStores),
-      sub: `Avg ${formatCompactStores(summary.avgVisibleStores)} · Peak ${formatIsoTime(
+      sub: `Prom. ${formatCompactStores(summary.avgVisibleStores)} · Pico ${formatIsoTime(
         summary.peakTimestamp
       )}`,
       icon: TrendingUp,
-      badge: `Med ${formatCompactStores(summary.medianVisibleStores)}`,
+      badge: `Med. ${formatCompactStores(summary.medianVisibleStores)}`,
     },
     {
-      label: "Detected Incidents",
+      label: "Incidentes detectados",
       value: String(summary.incidentCount),
-      sub: `${summary.criticalIncidentCount} critical · ${summary.majorIncidentCount} major`,
+      sub: `${summary.criticalIncidentCount} críticos · ${summary.majorIncidentCount} mayores`,
       icon: AlertTriangle,
       valueClass:
         summary.criticalIncidentCount > 0
@@ -73,9 +73,9 @@ export function KpiCards({ summary }: KpiCardsProps) {
             : "text-emerald-600",
     },
     {
-      label: "Total Degraded Time",
+      label: "Tiempo total degradado",
       value: formatDuration(summary.totalDegradedMinutes),
-      sub: `${summary.totalDegradedMinutes.toLocaleString("en-US")} active min below ${
+      sub: `${summary.totalDegradedMinutes.toLocaleString("es-MX")} min activos por debajo de ${
         summary.thresholdPct
       }%`,
       icon: Clock,
@@ -87,15 +87,15 @@ export function KpiCards({ summary }: KpiCardsProps) {
             : "text-emerald-600",
     },
     {
-      label: "Telemetry Coverage",
+      label: "Cobertura de telemetría",
       value: `${summary.coveragePct.toFixed(2)}%`,
-      sub: `${summary.exportGapCount} export gap${
+      sub: `${summary.exportGapCount} brecha${
         summary.exportGapCount === 1 ? "" : "s"
-      } (${summary.missingExportMinutes.toFixed(1)}m) · ${
+      } de exportación (${summary.missingExportMinutes.toFixed(1)}m) · ${
         summary.overnightGapCount
-      } overnight off`,
+      } ventanas nocturnas`,
       icon: Database,
-      badge: "Gaps excluded from SLA",
+      badge: "Brechas excluidas del SLA",
     },
   ];
 

@@ -216,21 +216,21 @@ function main() {
       let description: string;
       if (startParts.hour === 0 && endParts.hour === 6 && missingMinutes >= 300) {
         type = "overnight";
-        description = `Scheduled overnight off-window (${startParts.iso.slice(
+        description = `Ventana nocturna programada sin monitoreo (${startParts.iso.slice(
           11,
           19
         )} → ${endParts.iso.slice(11, 19)} COT)`;
       } else if (missingMinutes >= 30) {
         type = "export_missing_hour";
-        description = `Missing full-hour SignalFx CSV export (${startParts.date} ${startParts.iso.slice(
+        description = `Exportación CSV de SignalFx faltante de hora completa (${startParts.date} ${startParts.iso.slice(
           11,
           16
         )} → ${endParts.iso.slice(11, 16)} COT)`;
       } else {
         type = "export_clipping";
-        description = `Short start-of-hour export clipping gap (${missingMinutes.toFixed(
+        description = `Brecha corta de recorte al inicio de hora (${missingMinutes.toFixed(
           1
-        )} min after ${startParts.iso.slice(11, 16)} COT)`;
+        )} min después de ${startParts.iso.slice(11, 16)} COT)`;
       }
 
       gaps.push({

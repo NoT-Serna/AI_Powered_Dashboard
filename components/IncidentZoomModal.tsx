@@ -32,6 +32,13 @@ export function IncidentZoomModal({
   const slice = getIncident10sSlice(incident.slice10sId);
   if (!slice) return null;
 
+  const sevLabel =
+    incident.severity === "critical"
+      ? "Crítico"
+      : incident.severity === "major"
+        ? "Mayor"
+        : "Menor";
+
   const data = slice.ticks.map((tk) => ({
     ts: tk.ts,
     time: tk.ts.slice(11, 19),
@@ -53,10 +60,10 @@ export function IncidentZoomModal({
           <div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-rose-700">
-                {incident.severity} · 10-Second Resolution
+                {sevLabel} · Resolución de 10 segundos
               </span>
               <span className="font-mono-num text-xs text-slate-500">
-                {slice.ticks.length} raw ticks
+                {slice.ticks.length} registros crudos
               </span>
             </div>
             <h3 className="mt-1 text-base font-bold text-slate-900">
@@ -64,19 +71,19 @@ export function IncidentZoomModal({
               {incident.endTs.slice(11, 16)} COT)
             </h3>
             <p className="text-xs text-slate-500">
-              Showing ±15 min around incident · Exact trough{" "}
+              Mostrando ±15 min alrededor del incidente · Mínimo exacto{" "}
               <strong className="font-mono-num text-slate-800">
                 {formatExactStores(incident.troughStores)}
               </strong>{" "}
-              at {incident.troughTs.slice(11, 19)} COT ({incident.dropVsPreEventPct.toFixed(1)}%
-              vs pre-event · duration {formatDuration(incident.durationMin)})
+              a las {incident.troughTs.slice(11, 19)} COT ({incident.dropVsPreEventPct.toFixed(1)}%
+              vs. previo al evento · duración {formatDuration(incident.durationMin)})
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Close modal"
+            aria-label="Cerrar ventana"
           >
             <X className="h-5 w-5" />
           </button>
@@ -84,10 +91,10 @@ export function IncidentZoomModal({
 
         {incident.adjacentGap && (
           <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            <strong>Data Gap Note:</strong> Immediately adjacent to{" "}
+            <strong>Nota sobre brecha de datos:</strong> Inmediatamente adyacente a{" "}
             {incident.adjacentGap.description} (
-            {incident.adjacentGap.missingMinutes.toFixed(1)} min missing). Gaps
-            are unmonitored and excluded from outage duration.
+            {incident.adjacentGap.missingMinutes.toFixed(1)} min faltantes). Las brechas
+            no tienen monitoreo y se excluyen de la duración del incidente.
           </div>
         )}
 
@@ -131,10 +138,10 @@ export function IncidentZoomModal({
                         {pt.ts.slice(0, 10)} {pt.time} COT
                       </p>
                       <p className="mt-1 text-slate-700">
-                        Observed: <strong>{formatExactStores(pt.val)}</strong>
+                        Observado: <strong>{formatExactStores(pt.val)}</strong>
                       </p>
                       <p className="text-slate-500">
-                        Baseline: {formatExactStores(pt.baseline)} (
+                        Línea base: {formatExactStores(pt.baseline)} (
                         {pt.pct.toFixed(1)}%)
                       </p>
                     </div>

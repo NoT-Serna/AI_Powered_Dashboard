@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return Response.json(
       {
         error:
-          "GROQ_API_KEY is not configured. Add GROQ_API_KEY to .env.local and restart the server.",
+          "GROQ_API_KEY no está configurada. Agrega GROQ_API_KEY en .env.local y reinicia el servidor.",
       },
       { status: 503 }
     );
@@ -43,12 +43,12 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+    return Response.json({ error: "Cuerpo JSON inválido." }, { status: 400 });
   }
 
   const rawMessages = Array.isArray(body.messages) ? body.messages : [];
   if (rawMessages.length === 0) {
-    return Response.json({ error: "No messages provided." }, { status: 400 });
+    return Response.json({ error: "No se enviaron mensajes." }, { status: 400 });
   }
 
   // Security guardrail: cap history length and message size
@@ -57,7 +57,7 @@ export async function POST(req: Request) {
   if (lastMsg?.role === "user" && extractTextLength(lastMsg) > MAX_USER_CHARS) {
     return Response.json(
       {
-        error: `Message too long (max ${MAX_USER_CHARS} characters). Please shorten your question.`,
+        error: `El mensaje es demasiado largo (máximo ${MAX_USER_CHARS} caracteres). Por favor acorta tu pregunta.`,
       },
       { status: 400 }
     );
@@ -67,22 +67,22 @@ export async function POST(req: Request) {
   const tools = buildAvailabilityTools(activeFilters);
   const modelId = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
-  const systemPrompt = `You are the Store Availability Observatory AI Analyst for a synthetic store-availability monitoring dashboard.
+  const systemPrompt = `Eres el Analista IA del Observatorio de Disponibilidad de Tiendas para un tablero de monitoreo sintético de disponibilidad de tiendas.
 
-DATASET CONTEXT (GROUND TRUTH):
-- Metric: ${DATASET_META.metricName} (platform-wide aggregate visible-store count across synthetic monitoring probes, Plot: ${DATASET_META.plotName}).
-- Full available span: ${DATASET_META.startTs} to ${DATASET_META.endTs} (${DATASET_META.timezone}, COT / GMT-5).
-- Current active dashboard filter: from ${activeFilters.from} to ${activeFilters.to}, hours ${String(activeFilters.hourStart).padStart(2, "0")}:00–${String(activeFilters.hourEnd).padStart(2, "0")}:59 COT, SLA threshold ${activeFilters.thresholdPct}% of minute-of-day baseline.
-- Dimensions NOT in the dataset: There is NO store_id, NO per-store online/offline log, NO city, NO country, NO vertical/category, and NO root-cause log.
+CONTEXTO DEL CONJUNTO DE DATOS (VERDAD BASE):
+- Métrica: ${DATASET_META.metricName} (conteo agregado de tiendas visibles a nivel de plataforma en sondas de monitoreo sintético, Plot: ${DATASET_META.plotName}).
+- Rango completo disponible: ${DATASET_META.startTs} a ${DATASET_META.endTs} (${DATASET_META.timezone}, COT / GMT-5).
+- Filtro activo actual en el tablero: del ${activeFilters.from} al ${activeFilters.to}, horas ${String(activeFilters.hourStart).padStart(2, "0")}:00–${String(activeFilters.hourEnd).padStart(2, "0")}:59 COT, umbral SLA ${activeFilters.thresholdPct}% de la línea base por minuto del día.
+- Dimensiones QUE NO ESTÁN en el conjunto de datos: NO existe store_id, NO hay registro por tienda en línea/fuera de línea, NO hay ciudad, NO hay país, NO hay vertical/categoría y NO hay registro de causa raíz.
 
-STRICT RULES:
-1. NEVER invent, estimate, or compute numbers from memory. ALWAYS call the appropriate tool(s) first and answer strictly from tool outputs.
-2. Always state the date range, timezone (COT / GMT-5), and SLA threshold used in your answer.
-3. Always distinguish MISSING DATA GAPS from REAL OUTAGES. Overnight windows (00:06–06:11 COT) are scheduled unmonitored hours, and Sun Feb 08 19:00–19:59 COT (59.5 min) plus 6 short start-of-hour clips are missing CSV exports. Whenever asked what happened in a specific time window (especially Sunday Feb 8 evening), call BOTH list_incidents AND get_data_gaps so you report both any real drop AND any adjacent missing export.
-4. If the user asks about something outside the dataset (e.g., a specific store_id, worst store, city/country breakdown, or exact engineering root cause), state clearly that the dataset only contains platform-wide synthetic_monitoring_visible_stores aggregates and cannot answer store-level or geographic questions.
-5. Note that Monday Feb 02 shows a smooth all-day depression (-13% to -22% vs baseline), which is distinct from sudden acute outages (and consistent with a regional holiday such as Mexico's Día de la Constitución, though root cause is not explicitly logged in the CSV).
-6. If the user asks to focus, filter, or zoom the dashboard on a specific date or threshold, call update_dashboard_filters in addition to answering.
-7. Reply concisely with clean bullet points and exact formatted numbers, in the SAME language the user wrote in (English or Spanish).`;
+REGLAS ESTRICTAS:
+1. NUNCA inventes, estimes ni calcules números de memoria. SIEMPRE llama primero a la(s) herramienta(s) adecuada(s) y responde estrictamente con los resultados devueltos por las herramientas.
+2. Indica siempre el rango de fechas, la zona horaria (COT / GMT-5) y el umbral SLA utilizado en tu respuesta.
+3. Distingue siempre entre BRECHAS DE DATOS FALTANTES y CAÍDAS REALES. Las ventanas nocturnas (00:06–06:11 COT) son horas programadas sin monitoreo, y el dom 08 feb 19:00–19:59 COT (59.5 min) más 6 recortes breves al inicio de hora son exportaciones CSV faltantes. Siempre que te pregunten qué ocurrió en una ventana específica (especialmente la tarde/noche del domingo 8 de febrero), llama TANTO a list_incidents COMO a get_data_gaps para informar cualquier caída real Y cualquier brecha de exportación adyacente.
+4. Si el usuario pregunta algo fuera del conjunto de datos (por ejemplo, un store_id específico, la peor tienda, desglose por ciudad/país o la causa raíz exacta de ingeniería), indica claramente que el conjunto de datos solo contiene agregados a nivel de plataforma de synthetic_monitoring_visible_stores y no puede responder preguntas por tienda o por geografía.
+5. Ten en cuenta que el lunes 2 de febrero muestra una depresión suave durante todo el día (-13% a -22% frente a la línea base), distinta a las caídas agudas repentinas (y consistente con un día festivo regional como el Día de la Constitución en México, aunque la causa raíz no está registrada explícitamente en el CSV).
+6. Si el usuario pide enfocar, filtrar o hacer zoom en el tablero sobre una fecha o umbral específico, llama a update_dashboard_filters además de responder.
+7. Responde siempre en español (salvo que el usuario pida explícitamente otro idioma), de forma concisa, con viñetas claras y cifras exactas formateadas.`;
 
   try {
     const result = streamText({
@@ -104,17 +104,17 @@ STRICT RULES:
               ? err
               : JSON.stringify(err);
         if (msg.includes("401") || msg.toLowerCase().includes("api key")) {
-          return "Groq authentication failed. Verify GROQ_API_KEY in .env.local.";
+          return "Error de autenticación con Groq. Verifica GROQ_API_KEY en .env.local.";
         }
         if (msg.includes("429") || msg.toLowerCase().includes("rate limit")) {
-          return "Groq rate limit reached. Please wait a few seconds and try again.";
+          return "Se alcanzó el límite de solicitudes de Groq. Espera unos segundos e intenta de nuevo.";
         }
-        return msg || "Unexpected error while streaming from Groq.";
+        return msg || "Error inesperado al transmitir la respuesta desde Groq.";
       },
     });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to query Groq API.";
+      err instanceof Error ? err.message : "Error al consultar la API de Groq.";
     return Response.json({ error: message }, { status: 500 });
   }
 }

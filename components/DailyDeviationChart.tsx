@@ -32,11 +32,11 @@ export function DailyDeviationChart({
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
-            Daily Availability Index vs. Baseline
+            Índice diario de disponibilidad vs. línea base
           </h2>
           <p className="text-xs text-slate-500">
-            Click any bar to isolate that day · Highlights Mon Feb 02 holiday
-            depression &amp; Tue Feb 10 outage impact
+            Haz clic en cualquier barra para aislar ese día · Destaca la caída por
+            festivo del Lun 02 Feb y el impacto del incidente del Mar 10 Feb
           </p>
         </div>
       </div>
@@ -44,7 +44,7 @@ export function DailyDeviationChart({
       <div className="h-[250px] w-full">
         {daily.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-slate-400">
-            No daily records in filter range.
+            No hay registros diarios en el rango filtrado.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -92,27 +92,27 @@ export function DailyDeviationChart({
                     <div className="rounded-lg border border-slate-200 bg-white/95 p-3 text-xs shadow-lg">
                       <p className="font-semibold text-slate-900">
                         {d.date} ({d.dayLabel})
-                        {d.isPartialDay ? " · Partial Day" : ""}
+                        {d.isPartialDay ? " · Día parcial" : ""}
                       </p>
                       <div className="mt-1.5 space-y-1 font-mono-num">
                         <div className="flex justify-between gap-4">
-                          <span className="text-slate-500">Avg Index:</span>
+                          <span className="text-slate-500">Índice prom.:</span>
                           <span className="font-semibold text-slate-900">
                             {d.avgAvailabilityIndex.toFixed(1)}%
                           </span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-slate-500">SLA Uptime:</span>
+                          <span className="text-slate-500">Uptime SLA:</span>
                           <span className="font-semibold text-slate-900">
                             {d.slaUptimePct.toFixed(2)}%
                           </span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-slate-500">Peak Stores:</span>
+                          <span className="text-slate-500">Pico de tiendas:</span>
                           <span>{formatCompactStores(d.peakStores)}</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-slate-500">Degraded:</span>
+                          <span className="text-slate-500">Degradado:</span>
                           <span
                             className={
                               d.degradedMinutes > 0
@@ -126,7 +126,7 @@ export function DailyDeviationChart({
                         </div>
                         {d.missingExportMinutes > 0 && (
                           <div className="flex justify-between gap-4 text-amber-700">
-                            <span>Export gap:</span>
+                            <span>Brecha de exportación:</span>
                             <span>{d.missingExportMinutes.toFixed(1)}m</span>
                           </div>
                         )}

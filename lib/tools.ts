@@ -15,14 +15,14 @@ const dateParam = z
   .string()
   .optional()
   .describe(
-    `Start/end date or ISO timestamp in COT (GMT-5), between ${DATASET_META.minDate} and ${DATASET_META.maxDate}, e.g. "2026-02-10" or "2026-02-10T15:00:00-05:00". Omit to use the active dashboard filter.`
+    `Fecha o marca de tiempo ISO de inicio/fin en COT (GMT-5), entre ${DATASET_META.minDate} y ${DATASET_META.maxDate}, ej. "2026-02-10" o "2026-02-10T15:00:00-05:00". Omitir para usar el filtro activo del tablero.`
   );
 
 export function buildAvailabilityTools(activeFilters: DashboardFilters) {
   return {
     get_summary: tool({
       description:
-        "Compute main KPIs (Operational SLA Uptime %, average availability index % vs baseline, average/median/peak visible stores, incident count, degraded minutes, and data coverage %) for a date range and optional SLA threshold.",
+        "Calcula los KPI principales (% de disponibilidad SLA operativa, índice promedio de disponibilidad % vs línea base, promedio/mediana/pico de tiendas visibles, conteo de incidentes, minutos degradados y % de cobertura de datos) para un rango de fechas y umbral SLA opcional.",
       inputSchema: z.object({
         from: dateParam,
         to: dateParam,
@@ -33,7 +33,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
           .min(50)
           .max(98)
           .optional()
-          .describe("SLA threshold percentage of baseline (default 85)."),
+          .describe("Porcentaje de umbral SLA respecto a la línea base (por defecto 85)."),
       }),
       execute: async (args) => {
         const merged: Partial<DashboardFilters> = {
@@ -55,7 +55,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     list_incidents: tool({
       description:
-        "List and rank detected store-availability incidents/outages (start/end time in COT, duration, pre-event stores, exact 10s trough, % drop, peak stores lost, severity, category, and adjacent data gaps).",
+        "Lista y ordena los incidentes/caídas de disponibilidad de tiendas detectados (hora de inicio/fin en COT, duración, tiendas previas al evento, mínimo exacto de 10s, % de caída, pico de tiendas perdidas, severidad, categoría y brechas de datos adyacentes).",
       inputSchema: z.object({
         from: dateParam,
         to: dateParam,
@@ -66,7 +66,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
           .min(1)
           .max(10)
           .optional()
-          .describe("Maximum number of incidents to return (default 6)."),
+          .describe("Número máximo de incidentes a devolver (por defecto 6)."),
       }),
       execute: async (args) => {
         const merged: Partial<DashboardFilters> = {
@@ -110,7 +110,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     get_timeseries: tool({
       description:
-        "Fetch observed visible stores vs. expected minute-of-day baseline over time at 1h, 15m, 5m, 1m, or 10s granularity (use 1m or 10s only for short <=2h incident windows).",
+        "Obtiene tiendas visibles observadas frente a la línea base esperada por minuto del día a lo largo del tiempo con granularidad de 1h, 15m, 5m, 1m o 10s (usa 1m o 10s solo para ventanas cortas de incidentes <=2h).",
       inputSchema: z.object({
         from: dateParam,
         to: dateParam,
@@ -145,7 +145,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     get_patterns: tool({
       description:
-        "Inspect hourly availability patterns grouped either by date × hour or by weekday × hour, returning mean stores, expected baseline, % deviation, and missing-data cells.",
+        "Inspecciona patrones horarios de disponibilidad agrupados por fecha × hora o por día de la semana × hora, devolviendo promedio de tiendas, línea base esperada, % de desviación y celdas sin datos.",
       inputSchema: z.object({
         from: dateParam,
         to: dateParam,
@@ -230,7 +230,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     get_data_gaps: tool({
       description:
-        "Inspect scheduled overnight unmonitored windows (00:06–06:11 COT) and missing CSV export gaps (such as Sun Feb 08 19:00–19:59) so gaps are never confused with real outages.",
+        "Inspecciona ventanas nocturnas programadas sin monitoreo (00:06–06:11 COT) y brechas de exportación CSV faltantes (como el dom 08 feb 19:00–19:59) para no confundir brechas con caídas reales.",
       inputSchema: z.object({
         from: dateParam,
         to: dateParam,
@@ -264,21 +264,21 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     update_dashboard_filters: tool({
       description:
-        "Propose updating the dashboard's active date range, SLA threshold, or metric view when the user asks to focus, zoom, or filter the dashboard.",
+        "Propone actualizar el rango de fechas activo, el umbral SLA o la vista de métrica del tablero cuando el usuario pide enfocar, hacer zoom o filtrar el tablero.",
       inputSchema: z.object({
         from: z
           .string()
           .optional()
-          .describe("Start date in YYYY-MM-DD format (between 2026-02-01 and 2026-02-11)"),
+          .describe("Fecha de inicio en formato YYYY-MM-DD (entre 2026-02-01 y 2026-02-11)"),
         to: z
           .string()
           .optional()
-          .describe("End date in YYYY-MM-DD format (between 2026-02-01 and 2026-02-11)"),
+          .describe("Fecha de fin en formato YYYY-MM-DD (entre 2026-02-01 y 2026-02-11)"),
         thresholdPct: z.number().min(50).max(98).optional(),
         viewMode: z.enum(["raw", "pct"]).optional(),
         reason: z
           .string()
-          .describe("Brief explanation of the proposed filter change"),
+          .describe("Breve explicación del cambio de filtro propuesto"),
       }),
       execute: async (args) => {
         return {

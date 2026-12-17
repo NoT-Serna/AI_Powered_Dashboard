@@ -59,10 +59,10 @@ export function AvailabilityHeatmap({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
-            Availability Heatmap ({groupBy === "date_hour" ? "Date × Hour" : "Weekday × Hour"})
+            Mapa de calor de disponibilidad ({groupBy === "date_hour" ? "Fecha × Hora" : "Día de semana × Hora"})
           </h2>
           <p className="text-xs text-slate-500">
-            Hatched cells indicate missing/unmonitored hours (e.g. Sun Feb 08 h19) · Hours 06:00–23:59 COT
+            Las celdas rayadas indican horas sin datos/monitoreo (ej. Dom 08 Feb h19) · Horas 06:00–23:59 COT
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export function AvailabilityHeatmap({
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              By Date
+              Por fecha
             </button>
             <button
               type="button"
@@ -88,7 +88,7 @@ export function AvailabilityHeatmap({
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              By Weekday
+              Por día de semana
             </button>
           </div>
 
@@ -102,7 +102,7 @@ export function AvailabilityHeatmap({
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              % vs Baseline
+              % vs. Línea base
             </button>
             <button
               type="button"
@@ -113,7 +113,7 @@ export function AvailabilityHeatmap({
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              Mean Stores
+              Promedio tiendas
             </button>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function AvailabilityHeatmap({
               <strong className="text-slate-900">
                 {hovered.rowLabel} · {String(hovered.hour).padStart(2, "0")}:00
               </strong>{" "}
-              — Unmonitored / Missing export data (excluded from SLA)
+              — Sin monitoreo / Datos de exportación faltantes (excluido del SLA)
             </span>
           ) : (
             <span className="font-mono-num text-slate-700">
@@ -135,8 +135,8 @@ export function AvailabilityHeatmap({
                 {hovered.rowLabel} · {String(hovered.hour).padStart(2, "0")}:00–
                 {String(hovered.hour).padStart(2, "0")}:59
               </strong>{" "}
-              | Mean: <strong>{formatExactStores(hovered.meanStores)}</strong> |
-              Expected: {formatExactStores(hovered.baselineStores)} | Deviation:{" "}
+              | Promedio: <strong>{formatExactStores(hovered.meanStores)}</strong> |
+              Esperado: {formatExactStores(hovered.baselineStores)} | Desviación:{" "}
               <strong
                 className={
                   (hovered.deviationPct ?? 0) <= -15
@@ -149,12 +149,12 @@ export function AvailabilityHeatmap({
                 {(hovered.deviationPct ?? 0) >= 0 ? "+" : ""}
                 {hovered.deviationPct?.toFixed(1)}%
               </strong>{" "}
-              | Min: {formatExactStores(hovered.minStores)} ({hovered.sampleMinutes}m)
+              | Mín.: {formatExactStores(hovered.minStores)} ({hovered.sampleMinutes}m)
             </span>
           )
         ) : (
           <span className="text-slate-400">
-            Hover any cell for exact hourly figures · Click a date row cell to filter that day
+            Pasa el cursor sobre cualquier celda para ver cifras exactas por hora · Haz clic en una fila de fecha para filtrar ese día
           </span>
         )}
       </div>
@@ -164,7 +164,7 @@ export function AvailabilityHeatmap({
           <thead>
             <tr>
               <th className="w-24 text-left font-medium text-slate-500">
-                {groupBy === "date_hour" ? "Date" : "Weekday"}
+                {groupBy === "date_hour" ? "Fecha" : "Día"}
               </th>
               {hours.map((h) => (
                 <th
@@ -227,27 +227,27 @@ export function AvailabilityHeatmap({
         {colorMode === "deviation" ? (
           <>
             <span className="inline-flex items-center gap-1">
-              <span className="h-3 w-3 rounded-xs bg-rose-600" /> ≤ −35% (Critical)
+              <span className="h-3 w-3 rounded-xs bg-rose-600" /> ≤ −35% (Crítico)
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-3 w-3 rounded-xs bg-rose-400" /> −35% to −20%
+              <span className="h-3 w-3 rounded-xs bg-rose-400" /> −35% a −20%
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-3 w-3 rounded-xs bg-amber-300" /> −20% to −12%
+              <span className="h-3 w-3 rounded-xs bg-amber-300" /> −20% a −12%
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="h-3 w-3 rounded-xs bg-slate-100 border border-slate-200" /> Normal (±5%)
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-3 w-3 rounded-xs bg-emerald-200" /> Above Baseline
+              <span className="h-3 w-3 rounded-xs bg-emerald-200" /> Sobre línea base
             </span>
           </>
         ) : (
-          <span>Values show mean visible stores (in millions when ≥ 1M)</span>
+          <span>Los valores muestran el promedio de tiendas visibles (en millones cuando ≥ 1M)</span>
         )}
         <span className="inline-flex items-center gap-1">
           <span className="h-3 w-3 rounded-xs border border-slate-300 bg-hatched-gap" />{" "}
-          Missing / Unmonitored
+          Faltante / Sin monitoreo
         </span>
       </div>
     </section>

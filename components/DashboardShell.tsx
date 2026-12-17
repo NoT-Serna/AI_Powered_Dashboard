@@ -115,13 +115,13 @@ export function DashboardShell() {
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Store Availability Observatory
+                Observatorio de Disponibilidad de Tiendas
               </h1>
               <p className="text-xs text-slate-500">
                 <span className="font-mono-num">
                   {DATASET_META.metricName}
                 </span>{" "}
-                · {DATASET_META.minDate} to {DATASET_META.maxDate} (COT / GMT-5)
+                · {DATASET_META.minDate} a {DATASET_META.maxDate} (COT / GMT-5)
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function DashboardShell() {
               <Database className="h-3.5 w-3.5 text-slate-500" />
               <span>
                 {DATASET_META.filesProcessed} CSVs ·{" "}
-                {DATASET_META.uniqueTicks.toLocaleString("en-US")} ticks
+                {DATASET_META.uniqueTicks.toLocaleString("es-MX")} registros
               </span>
               <Info className="h-3.5 w-3.5 text-slate-400" />
             </button>
@@ -146,7 +146,7 @@ export function DashboardShell() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-slate-800 lg:hidden"
             >
               <Bot className="h-4 w-4 text-[#ff441f]" />
-              AI Assistant
+              Asistente IA
             </button>
           </div>
         </div>
@@ -202,18 +202,18 @@ export function DashboardShell() {
           {/* Data Gaps & Scope Notice Footer */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-xs">
             <h3 className="font-semibold text-slate-900">
-              Data Gaps &amp; Scope Transparency ({gaps.length} gaps in current
-              range)
+              Brechas de datos y transparencia de alcance ({gaps.length} brechas en el
+              rango actual)
             </h3>
             <p className="mt-1">
-              This dataset contains platform-wide synthetic monitoring aggregates
-              only (no individual{" "}
+              Este conjunto de datos contiene únicamente agregados de monitoreo sintético
+              a nivel de plataforma (sin dimensiones individuales de{" "}
               <code className="rounded bg-slate-100 px-1 py-0.5 font-mono-num">
                 store_id
               </code>
-              , city, or country dimensions). Scheduled overnight windows (
-              <code>00:06–06:11</code> COT) and export gaps are excluded from
-              SLA uptime calculations and shown as chart breaks.
+              , ciudad ni país). Las ventanas nocturnas programadas (
+              <code>00:06–06:11</code> COT) y las brechas de exportación se excluyen del
+              cálculo de disponibilidad SLA y se muestran como cortes en la gráfica.
             </p>
             {exportGaps.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -254,7 +254,7 @@ export function DashboardShell() {
               type="button"
               onClick={() => setMobileChatOpen(false)}
               className="absolute right-5 top-5 z-10 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Close AI Assistant"
+              aria-label="Cerrar Asistente IA"
             >
               <X className="h-5 w-5" />
             </button>
@@ -287,7 +287,7 @@ export function DashboardShell() {
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900">
-                Ingestion &amp; Data Quality Audit
+                Auditoría de ingesta y calidad de datos
               </h3>
               <button
                 type="button"
@@ -299,14 +299,14 @@ export function DashboardShell() {
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
               {[
-                ["CSV Files Merged", `${DATASET_META.filesProcessed} (ignored ${DATASET_META.macosxIgnored} __MACOSX)`],
-                ["Metric", DATASET_META.metricName],
-                ["Raw Observations", DATASET_META.rawCells.toLocaleString("en-US")],
-                ["Unique 10s Ticks", DATASET_META.uniqueTicks.toLocaleString("en-US")],
-                ["Deduplicated Overlaps", `${DATASET_META.duplicateTicks.toLocaleString("en-US")} (${DATASET_META.conflictingDuplicates} conflicts)`],
-                ["Nulls / Boundary Zeros", `${DATASET_META.nullCells} nulls · ${DATASET_META.zeroCells} zeros`],
-                ["Time Span (COT)", `${DATASET_META.spanHours}h (${DATASET_META.coveragePct}% total span)`],
-                ["Detected Gaps", `${DATASET_META.gapCount} (${DATASET_META.overnightGaps} overnight · ${DATASET_META.exportMissingHourGaps} 1h export · ${DATASET_META.exportClippingGaps} clips)`],
+                ["Archivos CSV consolidados", `${DATASET_META.filesProcessed} (${DATASET_META.macosxIgnored} __MACOSX ignorados)`],
+                ["Métrica", DATASET_META.metricName],
+                ["Observaciones brutas", DATASET_META.rawCells.toLocaleString("es-MX")],
+                ["Registros únicos (10s)", DATASET_META.uniqueTicks.toLocaleString("es-MX")],
+                ["Solapamientos deduplicados", `${DATASET_META.duplicateTicks.toLocaleString("es-MX")} (${DATASET_META.conflictingDuplicates} conflictos)`],
+                ["Nulos / Ceros en borde", `${DATASET_META.nullCells} nulos · ${DATASET_META.zeroCells} ceros`],
+                ["Rango temporal (COT)", `${DATASET_META.spanHours}h (${DATASET_META.coveragePct}% del rango total)`],
+                ["Brechas detectadas", `${DATASET_META.gapCount} (${DATASET_META.overnightGaps} nocturnas · ${DATASET_META.exportMissingHourGaps} hora faltante · ${DATASET_META.exportClippingGaps} recortes)`],
               ].map(([k, v]) => (
                 <div
                   key={k}

@@ -16,7 +16,7 @@ const PRESETS: Array<{
   patch: Partial<DashboardFilters>;
 }> = [
   {
-    label: "All 10 Days",
+    label: "Los 10 días",
     patch: {
       from: DATASET_META.minDate,
       to: DATASET_META.maxDate,
@@ -25,7 +25,7 @@ const PRESETS: Array<{
     },
   },
   {
-    label: "Tue Feb 10",
+    label: "Mar 10 Feb",
     badge: "−72%",
     patch: {
       from: "2026-02-10",
@@ -35,8 +35,8 @@ const PRESETS: Array<{
     },
   },
   {
-    label: "Sun Feb 08",
-    badge: "Drop+Gap",
+    label: "Dom 08 Feb",
+    badge: "Caída+Brecha",
     patch: {
       from: "2026-02-08",
       to: "2026-02-08",
@@ -45,7 +45,7 @@ const PRESETS: Array<{
     },
   },
   {
-    label: "Thu Feb 05",
+    label: "Jue 05 Feb",
     badge: "−39%",
     patch: {
       from: "2026-02-05",
@@ -55,8 +55,8 @@ const PRESETS: Array<{
     },
   },
   {
-    label: "Mon Feb 02",
-    badge: "Holiday",
+    label: "Lun 02 Feb",
+    badge: "Festivo",
     patch: {
       from: "2026-02-02",
       to: "2026-02-02",
@@ -83,7 +83,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Quick Focus:
+              Enfoque rápido:
             </span>
             {PRESETS.map((preset) => {
               const active = isPresetActive(preset.patch);
@@ -121,7 +121,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            Restablecer
           </button>
         </div>
 
@@ -130,7 +130,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
           {/* Date range */}
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
-            <label className="font-medium text-slate-600">From</label>
+            <label className="font-medium text-slate-600">Desde</label>
             <input
               type="date"
               min={DATASET_META.minDate}
@@ -147,7 +147,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
               }}
               className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono-num text-xs text-slate-800 focus:border-[#ff441f] focus:bg-white focus:outline-none"
             />
-            <label className="font-medium text-slate-600">To</label>
+            <label className="font-medium text-slate-600">Hasta</label>
             <input
               type="date"
               min={DATASET_META.minDate}
@@ -168,7 +168,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
 
           {/* Hour window */}
           <div className="flex items-center gap-1.5">
-            <span className="font-medium text-slate-600">Hours (COT)</span>
+            <span className="font-medium text-slate-600">Horas (COT)</span>
             <select
               value={filters.hourStart}
               onChange={(e) => {
@@ -210,7 +210,7 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
 
           {/* SLA Threshold */}
           <div className="flex items-center gap-1.5">
-            <span className="font-medium text-slate-600">SLA Threshold</span>
+            <span className="font-medium text-slate-600">Umbral SLA</span>
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {THRESHOLDS.map((t) => (
                 <button
@@ -231,12 +231,12 @@ export function FilterBar({ filters, onChange, onReset }: FilterBarProps) {
 
           {/* View Mode */}
           <div className="ml-auto flex items-center gap-1.5">
-            <span className="font-medium text-slate-600">Metric View</span>
+            <span className="font-medium text-slate-600">Vista de métrica</span>
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               {(
                 [
-                  { id: "raw", label: "Visible Stores" },
-                  { id: "pct", label: "% of Baseline" },
+                  { id: "raw", label: "Tiendas visibles" },
+                  { id: "pct", label: "% de línea base" },
                 ] as Array<{ id: ViewMode; label: string }>
               ).map((mode) => (
                 <button

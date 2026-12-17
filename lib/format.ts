@@ -8,14 +8,14 @@ export function formatCompactStores(value: number | null | undefined): string {
   if (Math.abs(value) >= 1_000) {
     return `${(value / 1_000).toFixed(1)}k`;
   }
-  return value.toLocaleString("en-US");
+  return value.toLocaleString("es-MX");
 }
 
 export function formatExactStores(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return "—";
   }
-  return Math.round(value).toLocaleString("en-US");
+  return Math.round(value).toLocaleString("es-MX");
 }
 
 export function formatDuration(minutes: number): string {
@@ -27,23 +27,23 @@ export function formatDuration(minutes: number): string {
 
 export function formatIsoTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  // "2026-02-10T15:21:00-05:00" -> "Feb 10, 15:21 COT"
+  // "2026-02-10T15:21:00-05:00" -> "10 Feb, 15:21 COT"
   const months = [
-    "Jan",
+    "Ene",
     "Feb",
     "Mar",
-    "Apr",
+    "Abr",
     "May",
     "Jun",
     "Jul",
-    "Aug",
+    "Ago",
     "Sep",
     "Oct",
     "Nov",
-    "Dec",
+    "Dic",
   ];
   const m = Number(iso.slice(5, 7)) - 1;
   const d = Number(iso.slice(8, 10));
   const time = iso.slice(11, 16);
-  return `${months[m] ?? ""} ${d}, ${time} COT`;
+  return `${d} ${months[m] ?? ""}, ${time} COT`;
 }

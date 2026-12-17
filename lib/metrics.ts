@@ -14,15 +14,15 @@ import type {
   TimeseriesPoint,
 } from "./types";
 
-const DOW_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const DOW_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const;
 const FULL_DOW_NAMES = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
 ] as const;
 
 export function getDefaultFilters(): DashboardFilters {
@@ -82,25 +82,25 @@ function pad2(n: number): string {
 }
 
 export function formatCotShort(iso: string): string {
-  // "2026-02-10T15:21:00-05:00" -> "Feb 10 15:21"
+  // "2026-02-10T15:21:00-05:00" -> "10 Feb 15:21"
   const months = [
-    "Jan",
+    "Ene",
     "Feb",
     "Mar",
-    "Apr",
+    "Abr",
     "May",
     "Jun",
     "Jul",
-    "Aug",
+    "Ago",
     "Sep",
     "Oct",
     "Nov",
-    "Dec",
+    "Dic",
   ];
   const m = Number(iso.slice(5, 7)) - 1;
   const d = Number(iso.slice(8, 10));
   const hm = iso.slice(11, 16);
-  return `${months[m] ?? ""} ${pad2(d)} ${hm}`;
+  return `${pad2(d)} ${months[m] ?? ""} ${hm}`;
 }
 
 export function normalizeFilters(

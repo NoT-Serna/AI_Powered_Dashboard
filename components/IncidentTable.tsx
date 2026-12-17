@@ -61,22 +61,22 @@ export function IncidentTable({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
-            Incident Explorer &amp; Degraded Windows
+            Explorador de incidentes y ventanas degradadas
           </h2>
           <p className="text-xs text-slate-500">
-            Ranked availability drops below SLA threshold or ≥15% 5-min plunges · Click{" "}
-            <strong>10s Zoom</strong> to inspect raw 10-second telemetry
+            Caídas de disponibilidad por debajo del umbral SLA o desplomes ≥15% en 5 min · Haz clic en{" "}
+            <strong>Zoom 10s</strong> para inspeccionar telemetría cruda cada 10 segundos
           </p>
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono-num text-xs font-medium text-slate-700">
-          {incidents.length} episode{incidents.length === 1 ? "" : "s"}
+          {incidents.length} episodio{incidents.length === 1 ? "" : "s"}
         </span>
       </div>
 
       {sorted.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">
           <Search className="mb-2 h-5 w-5 text-slate-400" />
-          No incidents detected for the current date range and SLA threshold.
+          No se detectaron incidentes para el rango de fechas y umbral SLA actuales.
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -89,7 +89,7 @@ export function IncidentTable({
                     onClick={() => toggleSort("severity")}
                     className="inline-flex items-center gap-1 hover:text-slate-900"
                   >
-                    Severity <ArrowUpDown className="h-3 w-3" />
+                    Severidad <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
                 <th className="py-2 pr-3">
@@ -98,7 +98,7 @@ export function IncidentTable({
                     onClick={() => toggleSort("startEpoch")}
                     className="inline-flex items-center gap-1 hover:text-slate-900"
                   >
-                    Window (COT) <ArrowUpDown className="h-3 w-3" />
+                    Ventana (COT) <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
                 <th className="py-2 pr-3 text-right">
@@ -107,17 +107,17 @@ export function IncidentTable({
                     onClick={() => toggleSort("durationMin")}
                     className="inline-flex items-center gap-1 hover:text-slate-900"
                   >
-                    Duration <ArrowUpDown className="h-3 w-3" />
+                    Duración <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
-                <th className="py-2 pr-3 text-right">Pre → Trough</th>
+                <th className="py-2 pr-3 text-right">Previo → Mínimo</th>
                 <th className="py-2 pr-3 text-right">
                   <button
                     type="button"
                     onClick={() => toggleSort("dropVsPreEventPct")}
                     className="inline-flex items-center gap-1 hover:text-slate-900"
                   >
-                    Drop % <ArrowUpDown className="h-3 w-3" />
+                    Caída % <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
                 <th className="py-2 pr-3 text-right">
@@ -126,10 +126,10 @@ export function IncidentTable({
                     onClick={() => toggleSort("peakStoresLost")}
                     className="inline-flex items-center gap-1 hover:text-slate-900"
                   >
-                    Peak Lost <ArrowUpDown className="h-3 w-3" />
+                    Pico perdido <ArrowUpDown className="h-3 w-3" />
                   </button>
                 </th>
-                <th className="py-2 text-right">Inspect</th>
+                <th className="py-2 text-right">Inspeccionar</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -139,18 +139,18 @@ export function IncidentTable({
                     ? {
                         cls: "bg-rose-100 text-rose-700 border-rose-200",
                         icon: AlertOctagon,
-                        text: "Critical",
+                        text: "Crítico",
                       }
                     : inc.severity === "major"
                       ? {
                           cls: "bg-amber-100 text-amber-800 border-amber-200",
                           icon: AlertTriangle,
-                          text: "Major",
+                          text: "Mayor",
                         }
                       : {
                           cls: "bg-slate-100 text-slate-700 border-slate-200",
                           icon: Info,
-                          text: "Minor",
+                          text: "Menor",
                         };
                 const Icon = badge.icon;
 
@@ -169,7 +169,7 @@ export function IncidentTable({
                         </span>
                         {inc.category === "sustained_depression" && (
                           <span className="text-[10px] font-medium text-indigo-600">
-                            Sustained depression
+                            Depresión sostenida
                           </span>
                         )}
                       </div>
@@ -189,7 +189,7 @@ export function IncidentTable({
                       </button>
                       {inc.adjacentGap && (
                         <span className="mt-1 inline-block rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                          Adjacent +{inc.adjacentGap.missingMinutes.toFixed(0)}m export gap
+                          Brecha de exportación adyacente +{inc.adjacentGap.missingMinutes.toFixed(0)}m
                         </span>
                       )}
                     </td>
@@ -204,7 +204,7 @@ export function IncidentTable({
                         </strong>
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        {inc.pctOfBaseline.toFixed(1)}% of base @{" "}
+                        {inc.pctOfBaseline.toFixed(1)}% de base @{" "}
                         {inc.troughTs.slice(11, 19)}
                       </div>
                     </td>
@@ -234,7 +234,7 @@ export function IncidentTable({
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 shadow-2xs transition hover:border-[#ff441f] hover:text-[#ff441f]"
                         >
                           <ZoomIn className="h-3.5 w-3.5" />
-                          10s Zoom
+                          Zoom 10s
                         </button>
                       ) : (
                         <button
@@ -242,7 +242,7 @@ export function IncidentTable({
                           onClick={() => onFocusDate(inc.date)}
                           className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
                         >
-                          View Day
+                          Ver día
                         </button>
                       )}
                     </td>

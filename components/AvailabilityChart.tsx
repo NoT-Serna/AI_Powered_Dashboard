@@ -97,12 +97,12 @@ export function AvailabilityChart({
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
             {isPct
-              ? "Availability Index Over Time (% of Expected Baseline)"
-              : "Visible Stores Over Time vs. Expected Baseline"}
+              ? "Índice de disponibilidad en el tiempo (% de la línea base esperada)"
+              : "Tiendas visibles en el tiempo vs. línea base esperada"}
           </h2>
           <p className="text-xs text-slate-500">
-            Line breaks mark unmonitored overnight windows (00:06–06:11) and
-            missing export gaps · All times in COT (GMT-5)
+            Los cortes en la línea marcan ventanas nocturnas sin monitoreo (00:06–06:11) y
+            brechas de exportación faltantes · Todas las horas en COT (GMT-5)
           </p>
         </div>
 
@@ -115,7 +115,7 @@ export function AvailabilityChart({
                 onChange={(e) => setShowBaseline(e.target.checked)}
                 className="accent-[#ff441f]"
               />
-              Show Baseline
+              Mostrar línea base
             </label>
           )}
 
@@ -142,34 +142,34 @@ export function AvailabilityChart({
       <div className="mb-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#ff441f]" />
-          {isPct ? "Observed % of Baseline" : "Observed Visible Stores"}
+          {isPct ? "% observado de línea base" : "Tiendas visibles observadas"}
         </span>
         {!isPct && showBaseline && (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 border-t-2 border-dashed border-slate-400" />
-            Expected Minute-of-Day Median
+            Mediana esperada por minuto del día
           </span>
         )}
         {isPct && (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 border-t-2 border-dashed border-rose-500" />
-            SLA Threshold ({filters.thresholdPct}%)
+            Umbral SLA ({filters.thresholdPct}%)
           </span>
         )}
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-4 rounded-xs bg-rose-200/70" />
-          Critical/Major Incident
+          Incidente crítico/mayor
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-4 rounded-xs border border-dashed border-slate-400 bg-slate-200/60" />
-          Missing Export Gap
+          Brecha de exportación faltante
         </span>
       </div>
 
       <div className="h-[320px] w-full">
         {series.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-slate-400">
-            No observations in the selected filter window.
+            No hay observaciones en la ventana de filtros seleccionada.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -219,19 +219,19 @@ export function AvailabilityChart({
                       </p>
                       <div className="mt-1.5 space-y-1 font-mono-num">
                         <div className="flex justify-between gap-5">
-                          <span className="text-slate-500">Observed:</span>
+                          <span className="text-slate-500">Observado:</span>
                           <span className="font-semibold text-slate-900">
                             {formatExactStores(pt.observed)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-5">
-                          <span className="text-slate-500">Expected:</span>
+                          <span className="text-slate-500">Esperado:</span>
                           <span className="text-slate-700">
                             {formatExactStores(pt.baseline)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-5">
-                          <span className="text-slate-500">vs. Baseline:</span>
+                          <span className="text-slate-500">vs. Línea base:</span>
                           <span
                             className={`font-semibold ${
                               (pt.pct ?? 100) < filters.thresholdPct
@@ -245,7 +245,7 @@ export function AvailabilityChart({
                         </div>
                         {pt.min !== null && pt.min !== pt.observed && (
                           <div className="flex justify-between gap-5 border-t border-slate-100 pt-1 text-[11px]">
-                            <span className="text-slate-400">Bucket min:</span>
+                            <span className="text-slate-400">Mín. del bloque:</span>
                             <span className="text-slate-600">
                               {formatExactStores(pt.min)}
                             </span>
