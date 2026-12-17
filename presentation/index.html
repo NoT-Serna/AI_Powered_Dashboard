@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Observatorio de Disponibilidad de Tiendas · Presentación</title>
+<style>
+  :root {
+    --accent: #ff441f;
+    --accent-soft: #fff1ee;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+    --rose: #e11d48;
+    --amber: #d97706;
+    --emerald: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #1e293b;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .deck {
+    position: relative;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    background: var(--bg);
+    overflow: hidden;
+    font-size: min(1.6vw, 2.85vh);
+  }
+  .slide {
+    position: absolute; inset: 0;
+    padding: 2.6em 3.6em 3.3em;
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden;
+    transform: translateX(2%);
+    transition: opacity .35s ease, transform .35s ease, visibility .35s;
+  }
+  .slide.active { opacity: 1; visibility: visible; transform: none; }
+  .kicker {
+    color: var(--accent); font-weight: 700; font-size: .75em;
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  h1 { font-size: 2.9em; line-height: 1.08; letter-spacing: -.02em; }
+  h2 { font-size: 1.9em; letter-spacing: -.01em; margin: .15em 0 .7em; }
+  p.lead { font-size: 1.15em; color: #334155; line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  code { font-family: ui-monospace, Consolas, monospace; background: #e2e8f0; padding: .05em .35em; border-radius: .3em; font-size: .9em; }
+
+  .grid { display: grid; gap: .9em; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: .8em;
+    padding: .9em 1em; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .card h3 { font-size: .95em; margin-bottom: .35em; display: flex; align-items: center; gap: .45em; }
+  .card p, .card li { font-size: .78em; color: #334155; line-height: 1.45; }
+  .card ul { padding-left: 1.1em; }
+  .stat .num { font-size: 1.75em; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: .7em; color: var(--muted); margin-top: .1em; }
+  .icon {
+    width: 1.6em; height: 1.6em; border-radius: .45em; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-size: .85em;
+  }
+  .pill { display: inline-block; font-size: .68em; font-weight: 600; padding: .2em .6em; border-radius: 99em; background: #f1f5f9; color: #334155; margin: .15em .2em 0 0; }
+  .pill.r { background: #ffe4e6; color: #be123c; }
+  .pill.a { background: #fef3c7; color: #92400e; }
+  .pill.e { background: #d1fae5; color: #065f46; }
+
+  table.tools { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--line); border-radius: .8em; overflow: hidden; font-size: .74em; }
+  table.tools th { background: var(--ink); color: #fff; text-align: left; padding: .7em .9em; font-weight: 600; }
+  table.tools td { padding: .75em .9em; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.4; color: #334155; }
+  table.tools td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+  .formula { background: #fff; border-left: .3em solid var(--accent); border-radius: .5em; padding: .7em 1em; font-size: .9em; }
+  .formula b { color: var(--accent); }
+
+  .flow { display: flex; align-items: center; gap: .5em; flex-wrap: nowrap; margin: .4em 0 1em; }
+  .node { background: #fff; border: 1px solid var(--line); border-radius: .6em; padding: .55em .75em; font-size: .72em; text-align: center; line-height: 1.3; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+  .node b { display: block; font-size: 1.05em; }
+  .node.hl { border-color: var(--accent); background: var(--accent-soft); }
+  .arrow { color: var(--accent); font-weight: 800; font-size: 1.1em; }
+  .branch { display: flex; flex-direction: column; gap: .4em; }
+
+  .title-slide { justify-content: center; background: radial-gradient(circle at 85% 20%, #ffe2da 0, transparent 45%), var(--bg); }
+  .badge-logo { width: 3em; height: 3em; border-radius: .8em; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.3em; font-weight: 800; margin-bottom: 1em; }
+  .callout { margin-top: auto; background: var(--ink); color: #fff; border-radius: .7em; padding: .75em 1em; font-size: .82em; }
+  .callout b { color: #ffb4a3; }
+
+  @media print {
+    body { background: #fff; display: block; overflow: visible; }
+    .deck { width: 100%; height: auto; font-size: 14pt; overflow: visible; }
+    .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; min-height: 95vh; }
+    .nav, .progress, .chrome { display: none; }
+  }
+
+  .chrome { position: absolute; left: 0; right: 0; bottom: 0; height: 2.6em; display: flex; align-items: center; justify-content: space-between; padding: 0 4em; font-size: .62em; color: var(--muted); z-index: 5; pointer-events: none; }
+  .progress { position: absolute; left: 0; bottom: 0; height: .25em; background: var(--accent); transition: width .35s ease; z-index: 6; }
+  .nav { position: absolute; bottom: .7em; right: 1em; display: flex; gap: .4em; z-index: 7; }
+  .nav button { font-size: .7em; border: 1px solid var(--line); background: #fff; border-radius: .4em; padding: .25em .6em; cursor: pointer; color: var(--ink); }
+  .nav button:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1. Portada -->
+  <section class="slide title-slide active">
+    <div class="badge-logo">◉</div>
+    <div class="kicker">Rappi · AI Interns · Prueba técnica 2026</div>
+    <h1 style="margin:.3em 0 .4em">Observatorio de Disponibilidad<br />de Tiendas <span style="color:var(--accent)">+ Analista IA</span></h1>
+    <p class="lead" style="max-width:34em">Tablero interactivo y asistente conversacional sobre la métrica <code>synthetic_monitoring_visible_stores</code>: entender tendencias, incidentes y brechas de datos en segundos.</p>
+    <p class="muted" style="margin-top:2em;font-size:.85em">Samuel Serna</p>
+  </section>
+
+  <!-- 2. Problema -->
+  <section class="slide">
+    <div class="kicker">01 · Contexto</div>
+    <h2>El problema</h2>
+    <div class="grid g2" style="flex:1;align-content:start">
+      <div class="card">
+        <h3><span class="icon">!</span>Por qué importa</h3>
+        <p>La disponibilidad de tiendas impacta directamente la experiencia del usuario y la operación. Una caída de minutos significa millones de tiendas invisibles.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">▤</span>Lo que había</h3>
+        <p><b>201 CSVs</b> exportados de SignalFx, en formato ancho, con registros cada <b>10 segundos</b>. Imposibles de leer a simple vista.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">👁</span>Objetivo 1: Ver</h3>
+        <p>Tendencias, línea base esperada, incidentes y patrones por hora y día.</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">?</span>Objetivo 2: Preguntar</h3>
+        <p>Un chatbot que responda preguntas sobre los datos filtrados, con cifras exactas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Herramientas de IA -->
+  <section class="slide">
+    <div class="kicker">02 · Herramientas de IA</div>
+    <h2>Qué usé, cómo y por qué</h2>
+    <table class="tools">
+      <thead><tr><th>Herramienta</th><th>Cómo la usé</th><th>Por qué</th><th>Cómo verifiqué</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Claude</td>
+          <td>EDA de los 201 CSV, definición de métricas (línea base, índice, SLA) y plan del proyecto en <code>PROJECT.md</code>.</td>
+          <td>Razonamiento fuerte para entender datos desconocidos y tomar decisiones de diseño antes de programar.</td>
+          <td>Conteos y hallazgos contrastados contra los CSV crudos.</td>
+        </tr>
+        <tr>
+          <td>Antigravity</td>
+          <td>Scaffolding de Next.js, pipeline <code>prepare-data.ts</code>, motor <code>metrics.ts</code>, componentes UI, traducción al español y depuración.</td>
+          <td>Agente que edita el repo, ejecuta tests y compila: ciclo rápido de construir → verificar.</td>
+          <td>6 tests unitarios + <code>tsc</code> sin errores; ej. detectó la gráfica vacía (Fragments React 19 + Recharts).</td>
+        </tr>
+        <tr>
+          <td>Groq<br /><span class="mono muted" style="font-weight:400">gpt-oss-120b</span></td>
+          <td>LLM del chatbot con <b>tool calling</b>: elige una herramienta, el código calcula y el modelo explica.</td>
+          <td>Gratis y muy rápido. Tool calling &gt; RAG para series de tiempo: el LLM nunca inventa números.</td>
+          <td>Respuestas comparadas con el tablero; preguntas fuera de alcance (<code>store_id</code>) responden la limitación.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. EDA -->
+  <section class="slide">
+    <div class="kicker">03 · Reporte EDA</div>
+    <h2>Lo que revelaron los datos</h2>
+    <div class="grid g4">
+      <div class="card stat"><div class="num">201</div><div class="lbl">archivos CSV (SignalFx)</div></div>
+      <div class="card stat"><div class="num">67 141</div><div class="lbl">registros únicos de 10 s (de 69 128 celdas)</div></div>
+      <div class="card stat"><div class="num">0</div><div class="lbl">nulos · 0 conflictos en 1 963 solapamientos</div></div>
+      <div class="card stat"><div class="num">248,8 h</div><div class="lbl">1–11 feb 2026 · COT (GMT-5)</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:.9em">
+      <div class="card">
+        <h3>🔑 Hallazgo clave</h3>
+        <p><b>No hay <code>store_id</code></b> ni estado online/offline: es un <b>agregado de toda la plataforma</b> con fuerte curva diaria (~13 k a las 06:00 → 6,2 M al pico de la tarde).</p>
+      </div>
+      <div class="card">
+        <h3>🕳 17 brechas de datos</h3>
+        <p>10 ventanas nocturnas programadas (00:06–06:11) · 1 hora faltante (dom 8 feb 19:00) · 6 recortes cortos al inicio de hora.</p>
+      </div>
+      <div class="card">
+        <h3>⚠ Incidentes reales</h3>
+        <p><span class="pill r">Mar 10 feb −72 %</span><span class="pill r">Dom 8 feb −47 %</span><span class="pill a">Jue 5 feb −39 %</span><span class="pill a">Lun 2 feb festivo −13 a −22 %</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Métricas -->
+  <section class="slide">
+    <div class="kicker">04 · Decisión de diseño</div>
+    <h2>Cómo medir disponibilidad sin <code>store_id</code></h2>
+    <p class="lead" style="margin-bottom:1em">Como el volumen cambia drásticamente durante el día, un umbral fijo no sirve: se mide <b>contra lo esperado para ese minuto</b>.</p>
+    <div class="grid" style="gap:.7em">
+      <div class="formula"><b>Línea base</b> = mediana de tiendas visibles para cada minuto del día</div>
+      <div class="formula"><b>Índice de disponibilidad</b> = observado ÷ línea base × 100 %</div>
+      <div class="formula"><b>Uptime SLA</b> = % de minutos activos (07:00–23:45) con índice ≥ umbral (85 % por defecto · 80 / 90 configurable)</div>
+      <div class="formula"><b>Incidente</b> = minutos bajo el umbral o caída ≥ 15 % en 5 min, clasificados en crítico / mayor / menor</div>
+    </div>
+    <div class="callout">Las brechas se tratan como <b>sin monitoreo</b>, nunca como 0 ni como caída: se excluyen del SLA y se muestran como cortes en la gráfica.</div>
+  </section>
+
+  <!-- 6. Tech stack -->
+  <section class="slide">
+    <div class="kicker">05 · Tech stack</div>
+    <h2>Arquitectura: una sola fuente de verdad</h2>
+    <div class="flow">
+      <div class="node"><b>201 CSVs</b>raw_data/</div>
+      <span class="arrow">→</span>
+      <div class="node"><b>prepare-data.ts</b>Papa Parse · dedupe<br />línea base · brechas</div>
+      <span class="arrow">→</span>
+      <div class="node"><b>data/*.json</b>serie 1 min · zoom 10 s<br />brechas · meta</div>
+      <span class="arrow">→</span>
+      <div class="node hl"><b>lib/metrics.ts</b>motor de métricas<br />determinista</div>
+      <span class="arrow">→</span>
+      <div class="branch">
+        <div class="node"><b>Tablero</b>React + Recharts</div>
+        <div class="node"><b>Chat tools → Groq</b>/api/chat</div>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="card"><h3>App</h3><p>Next.js 15 (App Router) + TypeScript: UI y API en un solo despliegue.</p></div>
+      <div class="card"><h3>UI</h3><p>Tailwind CSS 4 · Recharts · lucide-react.</p></div>
+      <div class="card"><h3>IA</h3><p>Vercel AI SDK 5 · <code>@ai-sdk/groq</code> · Zod para herramientas tipadas.</p></div>
+      <div class="card"><h3>Calidad y deploy</h3><p>Tests con <code>node:test</code> · Vercel desde GitHub · API key en variables de entorno.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Plataforma -->
+  <section class="slide">
+    <div class="kicker">06 · Plataforma</div>
+    <h2>Funcionalidades</h2>
+    <div class="grid g3" style="flex:1;align-content:start">
+      <div class="card"><h3><span class="icon">⚙</span>Filtros</h3><p>Rango de fechas, ventana horaria, umbral SLA, vista (tiendas o % de línea base) y enfoques rápidos a días clave.</p></div>
+      <div class="card"><h3><span class="icon">▦</span>6 KPIs</h3><p>Uptime SLA, índice promedio, pico/promedio de tiendas, incidentes, tiempo degradado y cobertura de telemetría.</p></div>
+      <div class="card"><h3><span class="icon">〰</span>Serie de tiempo</h3><p>Observado vs. línea base, incidentes sombreados y cortes en brechas · granularidad de 1 min a 1 h.</p></div>
+      <div class="card"><h3><span class="icon">▥</span>Diario + mapa de calor</h3><p>Índice por día (clic para aislar) y mapa fecha × hora o día × hora con celdas faltantes rayadas.</p></div>
+      <div class="card"><h3><span class="icon">🔍</span>Explorador de incidentes</h3><p>Ranking ordenable por severidad, caída y tiendas perdidas, con <b>zoom de 10 s</b> a la telemetría cruda.</p></div>
+      <div class="card"><h3><span class="icon">🤖</span>Analista IA</h3><p>6 herramientas sobre <code>metrics.ts</code>, preguntas sugeridas, respuestas en español y botón para <b>aplicar filtros al tablero</b>.</p></div>
+    </div>
+  </section>
+
+  <!-- 8. Consideraciones finales -->
+  <section class="slide">
+    <div class="kicker">07 · Cierre</div>
+    <h2>Consideraciones finales y limitaciones</h2>
+    <div class="grid g2" style="flex:1;align-content:start">
+      <div class="card">
+        <h3>⚠ Limitaciones</h3>
+        <ul>
+          <li>Sin datos por tienda, ciudad, país ni causa raíz: solo un agregado de toda la plataforma.</li>
+          <li>Solo 10 días: línea base corta, sin estacionalidad semanal robusta.</li>
+          <li>Plan gratuito de Groq: límite de tokens por minuto, así que puede haber latencia con muchas preguntas seguidas.</li>
+          <li>Datos precalculados (no en tiempo real) y zona horaria fija COT.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🚀 Próximos pasos</h3>
+        <ul>
+          <li>Integrar datos por tienda/ciudad para rankings y causa raíz.</li>
+          <li>Ingesta en streaming desde SignalFx y alertas automáticas.</li>
+          <li>Línea base con más historia (semana × minuto del día).</li>
+          <li>Optimizar el chat: menos razonamiento, payloads más cortos o un modelo más rápido.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><b>Idea central:</b> la IA explica, el código calcula. Tablero y chatbot comparten <code style="background:#334155;color:#fff">lib/metrics.ts</code>, así que sus cifras siempre coinciden.</div>
+  </section>
+
+  <div class="chrome"><span>Observatorio de Disponibilidad de Tiendas</span><span id="counter">1 / 8</span></div>
+  <div class="progress" id="progress"></div>
+  <div class="nav"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button></div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  });
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
