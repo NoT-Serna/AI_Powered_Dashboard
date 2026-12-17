@@ -1,6 +1,6 @@
 # Store Availability Observatory + AI Chatbot
 
-Interactive platform-wide store availability monitoring dashboard and streaming AI assistant powered by **Groq** (`llama-3.3-70b-versatile`) with typed tool calling.
+Interactive platform-wide store availability monitoring dashboard and streaming AI assistant powered by **Groq** (`openai/gpt-oss-120b`) with typed tool calling.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ Both the dashboard and the chatbot call the **exact same functions** in `lib/met
    Copy `.env.example` to `.env.local` and set your key:
    ```env
    GROQ_API_KEY=gsk_your_api_key_here
-   GROQ_MODEL=llama-3.3-70b-versatile
+   GROQ_MODEL=openai/gpt-oss-120b
    ```
 
 3. **(Optional) Re-run data preparation from `raw_data/`**

@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 
   const activeFilters = normalizeFilters(body.filters);
   const tools = buildAvailabilityTools(activeFilters);
-  const modelId = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+  const modelId = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
   const systemPrompt = `You are the Store Availability Observatory AI Analyst for a synthetic store-availability monitoring dashboard.
 
@@ -78,7 +78,7 @@ DATASET CONTEXT (GROUND TRUTH):
 STRICT RULES:
 1. NEVER invent, estimate, or compute numbers from memory. ALWAYS call the appropriate tool(s) first and answer strictly from tool outputs.
 2. Always state the date range, timezone (COT / GMT-5), and SLA threshold used in your answer.
-3. Always distinguish MISSING DATA GAPS from REAL OUTAGES. Specifically, overnight windows (00:06–06:11 COT) are scheduled unmonitored hours, and Sun Feb 08 19:00–19:59 COT (59.5 min) plus 6 short start-of-hour clips are missing CSV exports — call get_data_gaps whenever asked about missing data or Sunday Feb 8 evening.
+3. Always distinguish MISSING DATA GAPS from REAL OUTAGES. Overnight windows (00:06–06:11 COT) are scheduled unmonitored hours, and Sun Feb 08 19:00–19:59 COT (59.5 min) plus 6 short start-of-hour clips are missing CSV exports. Whenever asked what happened in a specific time window (especially Sunday Feb 8 evening), call BOTH list_incidents AND get_data_gaps so you report both any real drop AND any adjacent missing export.
 4. If the user asks about something outside the dataset (e.g., a specific store_id, worst store, city/country breakdown, or exact engineering root cause), state clearly that the dataset only contains platform-wide synthetic_monitoring_visible_stores aggregates and cannot answer store-level or geographic questions.
 5. Note that Monday Feb 02 shows a smooth all-day depression (-13% to -22% vs baseline), which is distinct from sudden acute outages (and consistent with a regional holiday such as Mexico's Día de la Constitución, though root cause is not explicitly logged in the CSV).
 6. If the user asks to focus, filter, or zoom the dashboard on a specific date or threshold, call update_dashboard_filters in addition to answering.
@@ -97,16 +97,19 @@ STRICT RULES:
 
     return result.toUIMessageStreamResponse({
       onError: (err) => {
-        if (err instanceof Error) {
-          if (err.message.includes("401") || err.message.toLowerCase().includes("api key")) {
-            return "Groq authentication failed. Verify GROQ_API_KEY in .env.local.";
-          }
-          if (err.message.includes("429") || err.message.toLowerCase().includes("rate limit")) {
-            return "Groq rate limit reached. Please wait a few seconds and try again.";
-          }
-          return err.message;
+        const msg =
+          err instanceof Error
+            ? err.message
+            : typeof err === "string"
+              ? err
+              : JSON.stringify(err);
+        if (msg.includes("401") || msg.toLowerCase().includes("api key")) {
+          return "Groq authentication failed. Verify GROQ_API_KEY in .env.local.";
         }
-        return "Unexpected error while streaming from Groq.";
+        if (msg.includes("429") || msg.toLowerCase().includes("rate limit")) {
+          return "Groq rate limit reached. Please wait a few seconds and try again.";
+        }
+        return msg || "Unexpected error while streaming from Groq.";
       },
     });
   } catch (err) {

@@ -64,9 +64,9 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
           .number()
           .int()
           .min(1)
-          .max(25)
+          .max(10)
           .optional()
-          .describe("Maximum number of incidents to return (default 10)."),
+          .describe("Maximum number of incidents to return (default 6)."),
       }),
       execute: async (args) => {
         const merged: Partial<DashboardFilters> = {
@@ -77,7 +77,7 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
             ? { thresholdPct: args.thresholdPct }
             : {}),
         };
-        const incidents = listIncidents(merged, args.limit ?? 10);
+        const incidents = listIncidents(merged, args.limit ?? 6);
         return {
           dateRange: {
             from: merged.from,
@@ -87,28 +87,21 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
           thresholdPct: merged.thresholdPct,
           totalFound: incidents.length,
           incidents: incidents.map((i) => ({
-            id: i.id,
             date: i.date,
-            dayOfWeek: i.dayOfWeek,
-            startTs: i.startTs,
-            endTs: i.endTs,
+            day: i.dayOfWeek,
+            start: i.startTs,
+            end: i.endTs,
             durationMin: i.durationMin,
-            preEventStores: i.preEventStores,
-            troughStores: i.troughStores,
-            troughTs: i.troughTs,
-            baselineAtTrough: i.baselineAtTrough,
-            pctOfBaseline: i.pctOfBaseline,
-            dropVsPreEventPct: i.dropVsPreEventPct,
-            peakStoresLost: i.peakStoresLost,
+            preEvent: i.preEventStores,
+            trough: i.troughStores,
+            troughAt: i.troughTs,
+            pctOfBase: i.pctOfBaseline,
+            dropPct: i.dropVsPreEventPct,
+            peakLost: i.peakStoresLost,
             severity: i.severity,
             category: i.category,
             adjacentGap: i.adjacentGap
-              ? {
-                  type: i.adjacentGap.type,
-                  startTs: i.adjacentGap.startTs,
-                  endTs: i.adjacentGap.endTs,
-                  missingMinutes: i.adjacentGap.missingMinutes,
-                }
+              ? `${i.adjacentGap.type} ${i.adjacentGap.startTs.slice(11, 16)}-${i.adjacentGap.endTs.slice(11, 16)} (${i.adjacentGap.missingMinutes}m)`
               : null,
           })),
         };
@@ -271,18 +264,16 @@ export function buildAvailabilityTools(activeFilters: DashboardFilters) {
 
     update_dashboard_filters: tool({
       description:
-        "Propose updating the dashboard's active date range, hour window, SLA threshold, or metric view when the user asks to focus, zoom, or filter the dashboard.",
+        "Propose updating the dashboard's active date range, SLA threshold, or metric view when the user asks to focus, zoom, or filter the dashboard.",
       inputSchema: z.object({
         from: z
           .string()
-          .regex(/^\d{4}-\d{2}-\d{2}$/)
           .optional()
-          .describe("Start date YYYY-MM-DD (2026-02-01 to 2026-02-11)"),
+          .describe("Start date in YYYY-MM-DD format (between 2026-02-01 and 2026-02-11)"),
         to: z
           .string()
-          .regex(/^\d{4}-\d{2}-\d{2}$/)
           .optional()
-          .describe("End date YYYY-MM-DD (2026-02-01 to 2026-02-11)"),
+          .describe("End date in YYYY-MM-DD format (between 2026-02-01 and 2026-02-11)"),
         thresholdPct: z.number().min(50).max(98).optional(),
         viewMode: z.enum(["raw", "pct"]).optional(),
         reason: z
