@@ -32,6 +32,12 @@ import { AvailabilityHeatmap } from "./AvailabilityHeatmap";
 import { IncidentTable } from "./IncidentTable";
 import { IncidentZoomModal } from "./IncidentZoomModal";
 import { ChatPanel } from "./ChatPanel";
+import {
+  ActiveChartNavigatorBar,
+  ALL_CHART_IDS,
+  ChartSelectorMenu,
+  type ChartViewId,
+} from "./ChartSelectorMenu";
 
 export function DashboardShell() {
   const [filters, setFilters] = useState<DashboardFilters>(() =>
@@ -46,6 +52,20 @@ export function DashboardShell() {
   const [zoomIncident, setZoomIncident] = useState<IncidentRecord | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
+  const [visibleCharts, setVisibleCharts] =
+    useState<ChartViewId[]>(ALL_CHART_IDS);
+
+  const handleToggleChart = (id: ChartViewId) => {
+    setVisibleCharts((prev) => {
+      if (prev.includes(id)) {
+        // Always keep at least one chart visible
+        if (prev.length === 1) return prev;
+        return prev.filter((item) => item !== id);
+      }
+      // Preserve canonical chart order
+      return ALL_CHART_IDS.filter((cid) => cid === id || prev.includes(cid));
+    });
+  };
 
   // Pick a crisp automatic chart granularity based on span days
   const effectiveGranularity: Granularity = useMemo(() => {
@@ -111,6 +131,12 @@ export function DashboardShell() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1640px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
+            <ChartSelectorMenu
+              visibleCharts={visibleCharts}
+              onSelectSingle={(id) => setVisibleCharts([id])}
+              onToggleChart={handleToggleChart}
+              onShowAll={() => setVisibleCharts(ALL_CHART_IDS)}
+            />
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ff441f] text-white shadow-xs">
               <Activity className="h-5 w-5" />
             </div>
@@ -168,43 +194,59 @@ export function DashboardShell() {
 
           <KpiCards summary={summary} />
 
-          <AvailabilityChart
-            filters={filters}
-            series={series}
-            granularity={effectiveGranularity}
-            granularityMode={granularityMode}
-            onGranularityChange={setGranularityMode}
-            incidents={incidents}
-            exportGaps={exportGaps}
+          <ActiveChartNavigatorBar
+            visibleCharts={visibleCharts}
+            onSelectSingle={(id) => setVisibleCharts([id])}
+            onShowAll={() => setVisibleCharts(ALL_CHART_IDS)}
           />
 
-          <IntradayProfileChart
-            filters={filters}
-            selectedDate={selectedSingleDate}
-            onSelectDate={handleSelectDate}
-          />
+          {visibleCharts.includes("timeseries") && (
+            <AvailabilityChart
+              filters={filters}
+              series={series}
+              granularity={effectiveGranularity}
+              granularityMode={granularityMode}
+              onGranularityChange={setGranularityMode}
+              incidents={incidents}
+              exportGaps={exportGaps}
+            />
+          )}
 
-          <DailyDeviationChart
-            daily={daily}
-            thresholdPct={filters.thresholdPct}
-            selectedDate={selectedSingleDate}
-            onSelectDate={handleSelectDate}
-          />
+          {visibleCharts.includes("intraday") && (
+            <IntradayProfileChart
+              filters={filters}
+              selectedDate={selectedSingleDate}
+              onSelectDate={handleSelectDate}
+            />
+          )}
 
-          <AvailabilityHeatmap
-            groupBy={heatmapGroupBy}
-            onGroupByChange={setHeatmapGroupBy}
-            rows={patterns.rows}
-            hours={patterns.hours}
-            cells={patterns.cells}
-            onSelectDate={handleSelectDate}
-          />
+          {visibleCharts.includes("daily") && (
+            <DailyDeviationChart
+              daily={daily}
+              thresholdPct={filters.thresholdPct}
+              selectedDate={selectedSingleDate}
+              onSelectDate={handleSelectDate}
+            />
+          )}
 
-          <IncidentTable
-            incidents={incidents}
-            onZoomIncident={setZoomIncident}
-            onFocusDate={handleSelectDate}
-          />
+          {visibleCharts.includes("heatmap") && (
+            <AvailabilityHeatmap
+              groupBy={heatmapGroupBy}
+              onGroupByChange={setHeatmapGroupBy}
+              rows={patterns.rows}
+              hours={patterns.hours}
+              cells={patterns.cells}
+              onSelectDate={handleSelectDate}
+            />
+          )}
+
+          {visibleCharts.includes("incidents") && (
+            <IncidentTable
+              incidents={incidents}
+              onZoomIncident={setZoomIncident}
+              onFocusDate={handleSelectDate}
+            />
+          )}
 
           {/* Data Gaps & Scope Notice Footer */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-xs">
